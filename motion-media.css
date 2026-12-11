@@ -64,3 +64,6 @@
 }
 @media(min-width:701px){.hero-v2 .hero-identity{padding-top:clamp(12px,2vh,26px)}.hero-v2 .hero-actions{margin-top:20px}}
 .wall-cell video { transform:scale(1.34); }
+.site-header { --line-inset:10px; border-bottom-color:transparent; }
+.site-header::before { content:""; position:absolute; inset:auto 0 var(--line-inset); height:1px; background:#ffffff20; pointer-events:none; }
+.site-header nav a.active::after { bottom:var(--line-inset); }
