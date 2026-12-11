@@ -16,7 +16,10 @@ const profile = {
 const awards = [
   ['第三届全国大学生美术作品展 入展', 'Selected — 3rd National Exhibition of Fine Art by University Students'],
   ['第十届未来之星全国大学生作品展 入展', 'Selected — 10th Future Stars National University Student Exhibition'],
+  ['海峡两岸汉字文化创意大赛 入展','Selected — Cross-Strait Chinese Character Cultural Creativity Competition'],
+  ['东盟设计周设计作品展 国家级一等奖入展','National First Prize and Exhibition Selection — ASEAN Design Week'],
   ['白金创意国际大学生平面设计大赛 铜奖', 'Bronze Award — Platinum Originality International University Students Graphic Design Competition'],
+  ['ktk靳埭强设计奖 铜奖','Bronze Award — Kan Tai-keung Design Award'],
   ['山西设计奖 银奖', 'Silver Award — Shanxi Design Award'],
   ['中国大学生计算机设计大赛 国家级一等奖', 'National First Prize — Chinese Collegiate Computing Competition'],
   ['东方设计奖 · 全国高校创新设计大赛 国家级一等奖 ×2', '2 National First Prizes — Oriental Design Award · National University Innovation Design Competition'],
@@ -39,65 +42,34 @@ const capabilities = [
 const software = ['Adobe Illustrator','Adobe Photoshop','Adobe InDesign','Figma','Adobe Premiere Pro','Adobe After Effects','Processing','AI softwares'];
 const experience = [
   ['2023/10–2023/12','杭州赫塞文化有限公司','品牌设计师','为正泰集团设计了一系列品牌视觉，包括包装、主视觉等设计，并制作各类海报、动态动效视频。最后进行各类效果图、衍生品的设计制作。'],
-  ['2024/04–2024/07','杭州安吉九亩生态农业有限公司','市场部设计师','高效输出视觉概念稿及品牌视觉策略，进行完整的品牌全套视觉设计。'],
-  ['2026/06–2026/09','时空节拍（杭州）科技有限公司','AI平面设计师','负责公司主视觉与空间视觉设计，输出主视觉、空间视觉、品牌全套视觉、信息图表及动态动效等设计内容。']
+  ['2024/04–2024/07','浙江正泰新能源开发有限公司（正泰集团）','市场部设计师','高效输出视觉概念稿及品牌视觉策略，进行完整的品牌全套视觉设计。'],
+  ['2025/12–2026/02','阿里巴巴（中国）有限公司','AI视觉设计师','结合项目需求探索 AI 视觉方案，完成图像生成、筛选与细节优化。'],
+  ['2026/07–至今（长期线上办公）','时空节拍（杭州）科技有限公司','AI平面设计师','负责公司主视觉与空间视觉设计，输出主视觉、空间视觉、品牌全套视觉、信息图表及动态动效等设计内容。']
 ];
 function home() {
   return `<section class="hero hero-v2">
-    <div class="hero-images" aria-hidden="true">${heroProjects.map((p,i)=>`<div class="hero-slide ${i===0?'visible':''}" data-project="${p.id}" data-background="${heroImageSource(p)}" ${i===0?`style="background-image:url('${heroImageSource(p)}')"`:""}></div>`).join('')}</div>
+    <div class="hero-images work-wall" aria-hidden="true">${wallMarkup()}</div>
     <div class="hero-bios"><p class="bio-en" lang="en">${profile.introEn}</p><p class="bio-cn">${profile.intro}</p></div>
     <div class="hero-identity">
-      <div class="name-area"><div class="name-print-group" data-print><h1 class="print-line">SanMu<span class="registered">®</span></h1><div class="cn-name-row"><h2 class="hero-cn print-line">林俊杰</h2><p class="name-discipline">主视觉 / 信息传达 / 字体设计</p></div></div>
+      <div class="name-area"><div class="name-print-group" data-print><h1 class="print-line"><span class="jelly">SanMu<span class="registered">®</span></span></h1><div class="cn-name-row"><h2 class="hero-cn print-line">林俊杰</h2><p class="name-discipline" aria-label="主视觉 / 信息传达 / 字体设计"><span class="ticker" aria-hidden="true"><b>主视觉 / 信息传达 / 字体设计</b><b>主视觉 / 信息传达 / 字体设计</b></span></p></div></div>
       <address class="hero-contact"><div><span>邮箱/Email：</span><a href="mailto:${profile.email}">${profile.email}</a></div><div><span>电话/Phone：</span><a href="tel:${profile.phone}">${profile.phone}</a></div><div><span>地址/Location：</span><span>${profile.location}</span></div></address></div>
-      <aside class="hero-awards"><h2>部分奖项荣誉</h2><ul><li>第三届全国大学生美术作品展</li><li>第十届未来之星全国大学生作品展</li><li>白金创意国际大学生平面设计大赛</li><li>中国大学生计算机设计大赛</li><li>全国大学生广告艺术大赛</li><li>米兰设计周高校设计作品展</li><li>未来设计师全国高校设计大赛</li></ul></aside>
+      <aside class="hero-awards"><h2>部分奖项荣誉</h2><ul>${homeHonors.map(x=>`<li>${x}</li>`).join('')}</ul></aside>
     </div>
     <nav class="hero-actions" aria-label="探索作品与设计师"><a href="#/work"><span>查看作品</span><small>View Works</small><i aria-hidden="true">↗</i></a><a href="#/about"><span>关于设计师</span><small>About Designer</small><i aria-hidden="true">↗</i></a><a href="#/contact"><span>联系设计师</span><small>Contact Designer</small><i aria-hidden="true">↗</i></a></nav>
-    <div class="hero-bottom"><a class="scroll-link mono" href="#selected">SCROLL TO EXPLORE <span>↓</span></a><div class="slide-controls"><span id="slide-number" class="mono">01 / ${String(heroProjects.length).padStart(2,'0')}</span><div class="slide-buttons">${heroProjects.map((p,n)=>`<button aria-label="背景作品 ${n+1}：${p.title}" aria-pressed="${n===0}" class="${n===0?'active':''}" data-slide="${n}"></button>`).join('')}</div><button class="pause-btn" id="pause-slide" aria-label="暂停背景轮播">暂停</button></div></div>
+    <div class="hero-bottom"><a class="scroll-link mono" href="#selected">SCROLL TO EXPLORE <span>↓</span></a><div class="slide-controls"><button class="pause-btn" id="pause-slide" aria-label="暂停背景轮播">暂停</button></div></div>
   </section><section id="selected"><div class="section-intro"><div><p class="eyebrow">01 / SELECTED WORK</p><h2>精选作品</h2></div><a class="text-link" href="#/work">全部作品 <span>↗</span></a></div><div class="works-grid featured-grid fixed-columns" id="home-grid">${projectColumns(featuredColumns)}</div><div class="selected-footer"><p class="project-preview-note">更多作品期待您的品鉴......</p><a class="text-link" href="#/work"><span class="link-label">查看完整作品集</span><span class="link-arrow" aria-hidden="true">↗</span></a></div></section><section class="home-outro"><p>好的设计，<br><span>从一次对话开始。</span></p><a class="text-link" href="#/contact"><span class="link-label">保持联系</span><span class="link-arrow" aria-hidden="true">↗</span></a></section>`;
 }
-function startSlideshow() {
-  const slides=[...document.querySelectorAll('.hero-slide')];
-  const buttons=[...document.querySelectorAll('[data-slide]')];
-  const pause=document.querySelector('#pause-slide');
-  let current=0, paused=reducedMotion.matches, disposed=false, request=0;
-  disposeSlideshow=()=>{disposed=true;request++;clearInterval(slideTimer)};
-  async function show(index) {
-    if (disposed || index===current) return;
-    const ticket=++request;
-    const slide=slides[index];
-    if (!slide.dataset.loaded) {
-      const image=new Image();image.decoding='async';image.src=slide.dataset.background;
-      try { await image.decode(); } catch { return; }
-      if (disposed || ticket!==request) return;
-      slide.style.backgroundImage=`url('${slide.dataset.background}')`;
-      slide.dataset.loaded='true';
-    }
-    slides[current].classList.remove('visible');buttons[current].classList.remove('active');buttons[current].setAttribute('aria-pressed','false');
-    current=index;slides[current].classList.add('visible');buttons[current].classList.add('active');buttons[current].setAttribute('aria-pressed','true');
-    document.querySelector('#slide-number').textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
-  }
-  function setTimer() {
-    clearInterval(slideTimer);
-    if (!paused) slideTimer=setInterval(()=>{if(!document.hidden)show((current+1)%slides.length)},6500);
-    pause.textContent=paused?'播放':'暂停';pause.setAttribute('aria-label',paused?'播放背景轮播':'暂停背景轮播');
-  }
-  buttons.forEach(button=>button.onclick=()=>{show(Number(button.dataset.slide));setTimer()});
-  pause.onclick=()=>{paused=!paused;request++;setTimer()};
-  setTimer();
-}
-
-const projects = suppliedProjects;
+const projects = [...suppliedProjects,...films];
 const featuredProjects = ['xianyuanzhi','zhongguozhimai','xunmai','kanjianzhongguo','caomuyan','sanfu','dongtinglihei'].map(id=>projects.find(p=>p.id===id));
 const featuredColumns = [featuredProjects.slice(0,3),featuredProjects.slice(3)];
 const portfolioColumns = [
-  ['xianyuanzhi','zhongguozhimai','caomuyan','dongtinglihei','yuyin'],
-  ['meiyu-activity','meiyu-exhibition','xunmai','kanjianzhongguo','youyunti','sanfu','suyuanshijing']
+  ['xianyuanzhi','zhongguozhimai','caomuyan','dongtinglihei','yuyin',...films.slice(0,3).map(p=>p.id)],
+  ['meiyu-activity','meiyu-exhibition','xunmai','kanjianzhongguo','youyunti','sanfu','suyuanshijing',...films.slice(3).map(p=>p.id)]
 ].map(ids=>ids.map(id=>projects.find(p=>p.id===id)));
-const heroProjects = ['xianyuanzhi','xunmai','caomuyan','dongtinglihei','zhongguozhimai','kanjianzhongguo'].map(id=>projects.find(p=>p.id===id));
-const categories = [['all','全部作品'],['keyvisual','主视觉设计'],['information','信息可视化'],['brand','品牌设计'],['spatial','空间视觉'],['type','字体设计'],['editorial','书籍版式'],['uiux','Ui/Ux设计'],['other','其他']];
+const categories = [['all','全部作品'],['keyvisual','主视觉设计'],['information','信息可视化'],['brand','品牌设计'],['spatial','空间视觉'],['type','字体设计'],['editorial','书籍版式'],['uiux','Ui/Ux设计'],['other',filmCategory]];
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function card(p) {
-  return featuredCard(p);
+  return p.film?filmCard(p):featuredCard(p);
 }
 function projectColumns(columns) {
   return columns.map(column=>`<div class="project-column">${column.map(card).join('')}</div>`).join('');
@@ -122,8 +94,8 @@ function about() {
     <div class="about-lead"><div class="about-identity"><div class="portrait-wrap artwork-protected reveal-item" data-repeat>${portrait}</div><div class="about-name reveal-item" data-repeat><span class="about-wordmark">SanMu</span><small>林俊杰</small><span class="mono">THOUGHTFUL BY DESIGN.</span></div></div><div class="about-copy"><h2>在秩序中寻找变化，<br>在日常中发现灵感。</h2><p class="about-cn">${profile.about}</p><p class="about-en" lang="en">${profile.aboutEn}</p></div></div>
     <section class="capability-section"><div class="capability-content"><h2>综合设计素质<small>COMPREHENSIVE DESIGN EXPERTISE</small></h2><h3>设计能力 <span>DESIGN CAPABILITIES</span></h3><div class="capability-matrix">${capabilities.map(([cn,en])=>`<div><span>${cn}</span><small lang="en">${en}</small></div>`).join('')}</div><h3>设计软件 <span>DESIGN SOFTWARE</span></h3><div class="software-matrix">${software.map((name,i)=>`<div><span class="mono">${String(i+1).padStart(2,'0')}</span>${name}</div>`).join('')}</div></div></section>
     <section class="resume-section"><h2>教育经历<small>EDUCATION</small></h2><div><article class="resume-item"><time>2021–2025</time><div><h3>杭州师范大学 / 本科</h3><p>视觉传达设计</p></div></article><article class="resume-item"><time>2025–2028</time><div><h3>杭州师范大学 / 硕士</h3><p>视觉传达设计专硕</p></div></article></div></section>
-    <section class="resume-section"><h2>实习路径<small>EXPERIENCE</small></h2><div>${experience.map(([date,company,role,description])=>`<article class="resume-item"><time>${date}</time><div><h3>${company}</h3><p class="role-title">${role}</p><p>${description}</p></div></article>`).join('')}</div></section>
-    <section class="resume-section"><h2>获奖荣誉<small>RECOGNITION</small></h2><div class="award-list">${awards.map(([cn,en])=>`<article class="award-item"><h3>${cn}</h3><p lang="en">${en}</p></article>`).join('')}</div></section></section>`;
+    <section class="resume-section"><h2>实习路径<small>EXPERIENCE</small></h2><div>${experience.map(([date,company,role,description],i)=>`<article class="resume-item job">${stamps([['独角兽企业','中国500强','世界500强','新兴科技企业'][i]])}<time>${date}</time><div><h3>${company}</h3><p class="role-title">${role}</p><p>${description}</p></div></article>`).join('')}</div></section>
+    <section class="resume-section"><h2>获奖荣誉<small>RECOGNITION</small></h2><div class="award-list">${awards.map(([cn,en],i)=>`<article class="award-item recognition">${stamps([['中国美术家协会'],['中国美术家协会'],['福建省美术家协会'],['广西美术家协会'],['浙江省美术家协会','中国美术学院']][i])}<div><h3>${cn}</h3><p lang="en">${en}</p></div></article>`).join('')}</div></section></section>`;
 }
 function contact() {
   return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">诚盼实习契机，愿共筑高质量视觉方案。</p><div class="contact-row"><span class="label">邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
@@ -145,6 +117,7 @@ function detail(id) {
   const p=projects.find(item=>item.id===id);
   if(!p)return `<section class="inner-page"><h1 class="page-title">未找到这个作品</h1><a class="text-link" href="#/work">返回全部作品 ↗</a></section>`;
   const next=projects[(projects.indexOf(p)+1)%projects.length];
+  if(p.film)return filmPage(p,next);
   const facts=[['服务客户',p.client],...(p.support?[['支持单位',p.support]]:[]),['创作时间',p.year],['作品类别',p.label]];
   const title=escapeHtml(p.title).replace('——','<span class="project-title-sub">——')+(p.title.includes('——')?'</span>':'');
   return `<article class="inner-page project-detail" data-project="${p.id}">
@@ -215,22 +188,6 @@ function setupMotion() {
     printObserver.observe(printGroup);
     observers.push(printObserver);
   }
-  const actions=main.querySelector('.hero-actions');
-  if(actions) {
-    let pending=false;
-    const update=()=>{
-      pending=false;
-      const rect=actions.getBoundingClientRect();
-      const visible=window.scrollY>18 && rect.bottom>70 && rect.top<window.innerHeight-15;
-      actions.classList.toggle('is-visible',visible);
-      actions.inert=!visible;
-    };
-    const onScroll=()=>{if(!pending){pending=true;requestAnimationFrame(update)}};
-    window.addEventListener('scroll',onScroll,{passive:true});
-    window.addEventListener('resize',onScroll);
-    scrollCleanup=()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll)};
-    update();
-  }
 }
 function route() {
   const hash=location.hash;
@@ -260,7 +217,9 @@ function route() {
   const imageObserver=loadArtworkNearViewport();
   if(imageObserver) observers.push(imageObserver);
   fitProjectAwards();
-  if(page==='home')startSlideshow();
+  if(page==='home')disposeSlideshow=startWall();
+  const video=main.querySelector('.film-player');
+  if(video)disposeSlideshow=mountFilm(video);
   document.title=({home:'首页',about:'关于我',work:'作品集',contact:'联系',project:projects.find(p=>p.id===parts[1])?.title}[page]||'首页')+' — SanMu 林俊杰';
   window.scrollTo({top:filterChange?previousScroll:0,behavior:'instant'});
   setupMotion();
@@ -272,5 +231,5 @@ function route() {
   if(selected)requestAnimationFrame(()=>document.querySelector('#selected').scrollIntoView({behavior:'instant'}));
 }
 window.addEventListener('hashchange',route);
-reducedMotion.addEventListener('change',()=>{clearPageEffects();const imageObserver=loadArtworkNearViewport();if(imageObserver)observers.push(imageObserver);setupMotion();if(main.dataset.page==='home')startSlideshow()});
+reducedMotion.addEventListener('change',()=>{if(main.dataset.page==='home')route();else setupMotion()});
 route();
