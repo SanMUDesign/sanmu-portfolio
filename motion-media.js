@@ -14,10 +14,13 @@ function shuffle(items){
 function wallMarkup(){
   const photos=shuffle(Array.from({length:21},(_,i)=>'<img src="assets/wall/'+(i+1)+'.webp" alt="" decoding="async">'));
   const previews=shuffle(films.map(p=>'<video muted loop playsinline preload="none" poster="'+p.root+'/poster.jpg" data-clip="'+p.root+'/clip.mp4"></video>'));
-  return [0,1,2].map((_,i)=>{
-    const frames=photos.splice(0,7);
+  // Four equal-length rows keep the square grid in register as it loops.
+  const extraPhoto=photos[0];
+  return [0,1,2,3].map(i=>{
+    const frames=photos.splice(0,i<2?5:6);
+    if(i===3)frames.push(extraPhoto);
     frames.splice(1+Math.floor(Math.random()*3),0,previews.pop());
-    frames.splice(6+Math.floor(Math.random()*2),0,previews.pop());
+    if(i<2)frames.splice(5,0,previews.pop());
     const cells=frames.map(item=>'<div class="wall-cell">'+item+'</div>').join('');
     return '<div class="wall-row"><div class="wall-track"><div class="wall-set">'+cells+'</div><div class="wall-set">'+cells+'</div></div></div>';
   }).join('');
@@ -55,6 +58,7 @@ function filmPage(p,next){
 }
 let playerLibrary;
 function mountFilm(video){
+  video.volume=0.5;
   let player,closed=false;
   function failed(){if(!closed)video.nextElementSibling.textContent='影片加载失败，请刷新后重试。'}
   video.addEventListener('error',failed);

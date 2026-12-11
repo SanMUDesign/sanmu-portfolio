@@ -14,15 +14,15 @@ const profile = {
   portrait: 'assets/portrait.png'
 };
 const awards = [
-  ['第三届全国大学生美术作品展 入展', 'Selected — 3rd National Exhibition of Fine Art by University Students'],
-  ['第十届未来之星全国大学生作品展 入展', 'Selected — 10th Future Stars National University Student Exhibition'],
-  ['海峡两岸汉字文化创意大赛 入展','Selected — Cross-Strait Chinese Character Cultural Creativity Competition'],
-  ['东盟设计周设计作品展 国家级一等奖入展','National First Prize and Exhibition Selection — ASEAN Design Week'],
-  ['白金创意国际大学生平面设计大赛 铜奖', 'Bronze Award — Platinum Originality International University Students Graphic Design Competition'],
+  ['第三届全国大学生美术作品展 入展', 'Selected — 3rd National Exhibition of Fine Art by University Students', ['中国美术家协会']],
+  ['第十届未来之星全国大学生作品展 入展', 'Selected — 10th Future Stars National University Student Exhibition', ['中国美术家协会']],
+  ['海峡两岸汉字文化创意大赛 入展','Selected — Cross-Strait Chinese Character Cultural Creativity Competition', ['福建省美术家协会']],
+  ['东盟设计周设计作品展 国家级一等奖入展','National First Prize and Exhibition Selection — ASEAN Design Week', ['广西美术家协会']],
+  ['白金创意国际大学生平面设计大赛 铜奖', 'Bronze Award — Platinum Originality International University Students Graphic Design Competition', ['浙江省美术家协会', '中国美术学院']],
   ['ktk靳埭强设计奖 铜奖','Bronze Award — Kan Tai-keung Design Award'],
   ['山西设计奖 银奖', 'Silver Award — Shanxi Design Award'],
   ['中国大学生计算机设计大赛 国家级一等奖', 'National First Prize — Chinese Collegiate Computing Competition'],
-  ['东方设计奖 · 全国高校创新设计大赛 国家级一等奖 ×2', '2 National First Prizes — Oriental Design Award · National University Innovation Design Competition'],
+  ['东方设计奖 · 全国高校创新设计大赛 国家级一等奖 ×2', '2 National First Prizes — Oriental Design Award · National University Innovation Design Competition', ['中央美术学院']],
   ['全国大学生广告艺术大赛 ×2（国家级二等奖、国家级优秀奖）', 'National Second Prize & National Excellence Award — National College Student Advertising Art Competition'],
   ['米兰设计周高校设计作品展 ×2（国家级二等奖、国家级三等奖）', 'National Second & Third Prizes — Milan Design Week · University Design Exhibition'],
   ['未来设计师 · 全国高校数字艺术设计大赛 国家级二等奖 ×3', '3 National Second Prizes — Future Designer · National University Digital Art & Design Awards'],
@@ -51,7 +51,7 @@ function home() {
     <div class="hero-images work-wall" aria-hidden="true">${wallMarkup()}</div>
     <div class="hero-bios"><p class="bio-en" lang="en">${profile.introEn}</p><p class="bio-cn">${profile.intro}</p></div>
     <div class="hero-identity">
-      <div class="name-area"><div class="name-print-group" data-print><h1 class="print-line"><span class="jelly">SanMu<span class="registered">®</span></span></h1><div class="cn-name-row"><h2 class="hero-cn print-line">林俊杰</h2><p class="name-discipline" aria-label="主视觉 / 信息传达 / 字体设计"><span class="ticker" aria-hidden="true"><b>主视觉 / 信息传达 / 字体设计</b><b>主视觉 / 信息传达 / 字体设计</b></span></p></div></div>
+      <div class="name-area"><div class="name-print-group"><h1>SanMu<span class="registered">®</span></h1><div class="cn-name-row"><h2 class="hero-cn">林俊杰</h2><p class="name-discipline" aria-label="主视觉 / 信息传达 / 字体设计"><span class="ticker" aria-hidden="true"><b>主视觉 / 信息传达 / 字体设计</b><b>主视觉 / 信息传达 / 字体设计</b></span></p></div></div>
       <address class="hero-contact"><div><span>邮箱/Email：</span><a href="mailto:${profile.email}">${profile.email}</a></div><div><span>电话/Phone：</span><a href="tel:${profile.phone}">${profile.phone}</a></div><div><span>地址/Location：</span><span>${profile.location}</span></div></address></div>
       <aside class="hero-awards"><h2>部分奖项荣誉</h2><ul>${homeHonors.map(x=>`<li>${x}</li>`).join('')}</ul></aside>
     </div>
@@ -95,7 +95,7 @@ function about() {
     <section class="capability-section"><div class="capability-content"><h2>综合设计素质<small>COMPREHENSIVE DESIGN EXPERTISE</small></h2><h3>设计能力 <span>DESIGN CAPABILITIES</span></h3><div class="capability-matrix">${capabilities.map(([cn,en])=>`<div><span>${cn}</span><small lang="en">${en}</small></div>`).join('')}</div><h3>设计软件 <span>DESIGN SOFTWARE</span></h3><div class="software-matrix">${software.map((name,i)=>`<div><span class="mono">${String(i+1).padStart(2,'0')}</span>${name}</div>`).join('')}</div></div></section>
     <section class="resume-section"><h2>教育经历<small>EDUCATION</small></h2><div><article class="resume-item"><time>2021–2025</time><div><h3>杭州师范大学 / 本科</h3><p>视觉传达设计</p></div></article><article class="resume-item"><time>2025–2028</time><div><h3>杭州师范大学 / 硕士</h3><p>视觉传达设计专硕</p></div></article></div></section>
     <section class="resume-section"><h2>实习路径<small>EXPERIENCE</small></h2><div>${experience.map(([date,company,role,description],i)=>`<article class="resume-item job">${stamps([['独角兽企业','中国500强','世界500强','新兴科技企业'][i]])}<time>${date}</time><div><h3>${company}</h3><p class="role-title">${role}</p><p>${description}</p></div></article>`).join('')}</div></section>
-    <section class="resume-section"><h2>获奖荣誉<small>RECOGNITION</small></h2><div class="award-list">${awards.map(([cn,en],i)=>`<article class="award-item recognition">${stamps([['中国美术家协会'],['中国美术家协会'],['福建省美术家协会'],['广西美术家协会'],['浙江省美术家协会','中国美术学院']][i])}<div><h3>${cn}</h3><p lang="en">${en}</p></div></article>`).join('')}</div></section></section>`;
+    <section class="resume-section"><h2>获奖荣誉<small>RECOGNITION</small></h2><div class="award-list">${awards.map(([cn,en,labels])=>`<article class="award-item recognition">${stamps(labels)}<div><h3>${cn}</h3><p lang="en">${en}</p></div></article>`).join('')}</div></section></section>`;
 }
 function contact() {
   return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">诚盼实习契机，愿共筑高质量视觉方案。</p><div class="contact-row"><span class="label">邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
