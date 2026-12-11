@@ -51,7 +51,7 @@ function home() {
     <div class="hero-images work-wall" aria-hidden="true">${wallMarkup()}</div>
     <div class="hero-bios"><p class="bio-en" lang="en">${profile.introEn}</p><p class="bio-cn">${profile.intro}</p></div>
     <div class="hero-identity">
-      <div class="name-area"><div class="name-print-group"><h1>SanMu<span class="registered">®</span></h1><div class="cn-name-row"><h2 class="hero-cn">林俊杰</h2><p class="name-discipline" aria-label="主视觉 / 信息传达 / 字体设计"><span class="ticker" aria-hidden="true"><b>主视觉 / 信息传达 / 字体设计</b><b>主视觉 / 信息传达 / 字体设计</b></span></p></div></div>
+      <div class="name-area"><div class="name-print-group"><h1><span class="cover-name">SanMu</span><span class="registered">®</span></h1><div class="cn-name-row"><h2 class="hero-cn"><span class="cover-name">林俊杰</span></h2><p class="name-discipline" aria-label="主视觉 / 信息传达 / 字体设计"><span class="ticker" aria-hidden="true"><b>主视觉 / 信息传达 / 字体设计</b><b>主视觉 / 信息传达 / 字体设计</b></span></p></div></div>
       <address class="hero-contact"><div><span>邮箱/Email：</span><a href="mailto:${profile.email}">${profile.email}</a></div><div><span>电话/Phone：</span><a href="tel:${profile.phone}">${profile.phone}</a></div><div><span>地址/Location：</span><span>${profile.location}</span></div></address></div>
       <aside class="hero-awards"><h2>部分奖项荣誉</h2><ul>${homeHonors.map(x=>`<li>${x}</li>`).join('')}</ul></aside>
     </div>

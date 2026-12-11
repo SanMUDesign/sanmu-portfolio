@@ -67,3 +67,17 @@
 .site-header { --line-inset:10px; border-bottom-color:transparent; }
 .site-header::before { content:""; position:absolute; inset:auto 0 var(--line-inset); height:1px; background:#ffffff20; pointer-events:none; }
 .site-header nav a.active::after { bottom:var(--line-inset); }
+
+@font-face {
+  font-family:"Douyin Cover";
+  src:url("assets/fonts/Douyin-cover.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+}
+.hero-v2 .cover-name {
+  display:inline-block;
+  font-family:"Douyin Cover",var(--site-font);
+  font-weight:400;
+  transform:skewX(-10deg);
+  transform-origin:50% 75%;
+}
