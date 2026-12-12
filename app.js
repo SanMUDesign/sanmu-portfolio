@@ -49,7 +49,7 @@ const experience = [
 function home() {
   return `<section class="hero hero-v2">
     <div class="hero-images work-wall" aria-hidden="true">${wallMarkup()}</div>
-    <div class="hero-bios"><p class="bio-en" lang="en">${profile.introEn}</p><p class="bio-cn">${profile.intro}</p></div>
+    <div class="hero-bios"><p class="bio-en" lang="en">${profile.introEn}</p><p class="bio-cn"><span>${profile.intro}</span></p></div>
     <div class="hero-identity">
       <div class="name-area"><div class="name-print-group"><h1><span class="cover-name">SanMu</span><span class="registered">®</span></h1><div class="cn-name-row"><h2 class="hero-cn"><span class="cover-name">林俊杰</span></h2><p class="name-discipline" aria-label="主视觉 / 信息传达 / 字体设计"><span class="ticker" aria-hidden="true"><b>主视觉 / 信息传达 / 字体设计</b><b>主视觉 / 信息传达 / 字体设计</b></span></p></div></div>
       <address class="hero-contact"><div><span>邮箱/Email：</span><a href="mailto:${profile.email}">${profile.email}</a></div><div><span>电话/Phone：</span><a href="tel:${profile.phone}">${profile.phone}</a></div><div><span>地址/Location：</span><span>${profile.location}</span></div></address></div>
@@ -97,8 +97,16 @@ function about() {
     <section class="resume-section"><h2>实习路径<small>EXPERIENCE</small></h2><div>${experience.map(([date,company,role,description],i)=>`<article class="resume-item job">${stamps([['独角兽企业','中国500强','世界500强','新兴科技企业'][i]])}<time>${date}</time><div><h3>${company}</h3><p class="role-title">${role}</p><p>${description}</p></div></article>`).join('')}</div></section>
     <section class="resume-section"><h2>获奖荣誉<small>RECOGNITION</small></h2><div class="award-list">${awards.map(([cn,en,labels])=>`<article class="award-item recognition">${stamps(labels)}<div><h3>${cn}</h3><p lang="en">${en}</p></div></article>`).join('')}</div></section></section>`;
 }
+function contactIcon(kind){
+  const paths={
+    mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+    wechat:'<path d="M13.8 13a7.5 7.5 0 0 1-6.5 1.6l-3.2 1.2.8-2.8A6 6 0 0 1 2 8.3c0-3.4 3.3-6 7.4-6 3.5 0 6.6 2.1 7.2 5"/><path d="M22 14.2c0 1.7-.9 3.1-2.3 4.1l.6 2.2-2.7-.9a8 8 0 0 1-2.1.3c-3.6 0-6.5-2.5-6.5-5.7s2.9-5.6 6.5-5.6 6.5 2.5 6.5 5.6Z"/>',
+    phone:'<path d="m5.4 3 3-.7 2.1 5-2.2 1.9a14.7 14.7 0 0 0 6.5 6.5l1.9-2.2 5 2.1-.7 3c-.4 1.5-1.7 2.5-3.4 2.2C10.3 19.7 4.3 13.7 3.2 6.4 3 4.8 3.9 3.4 5.4 3Z"/>'
+  };
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</svg>';
+}
 function contact() {
-  return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">诚盼实习契机，愿共筑高质量视觉方案。</p><div class="contact-row"><span class="label">邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
+  return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">诚盼实习契机，愿共筑高质量视觉方案。</p><div class="contact-row"><span class="label">${contactIcon("mail")}邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("wechat")}微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("phone")}电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
 }
 function projectGallery(p) {
   const images=[...p.gallery].sort((a,b)=>a.number-b.number);
@@ -217,6 +225,7 @@ function route() {
   const imageObserver=loadArtworkNearViewport();
   if(imageObserver) observers.push(imageObserver);
   fitProjectAwards();
+  if(page==='work')primeFilms();
   if(page==='home')disposeSlideshow=startWall();
   const video=main.querySelector('.film-player');
   if(video)disposeSlideshow=mountFilm(video);
