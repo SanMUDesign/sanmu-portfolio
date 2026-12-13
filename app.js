@@ -68,6 +68,30 @@ const portfolioColumns = [
 ].map(ids=>ids.map(id=>projects.find(p=>p.id===id)));
 const categories = [['all','全部作品'],['keyvisual','主视觉设计'],['information','信息可视化'],['brand','品牌设计'],['spatial','空间视觉'],['type','字体设计'],['editorial','书籍版式'],['uiux','Ui/Ux设计'],['other',filmCategory]];
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Sample each cover after lazy loading. The moving outline sits on the outer 9%.
+const coverTones = new Map();
+const sampleCanvas = document.createElement('canvas');
+sampleCanvas.width = sampleCanvas.height = 32;
+const sampleContext = sampleCanvas.getContext('2d', {willReadFrequently:true});
+main.addEventListener('load', event => {
+  const image = event.target;
+  if (!sampleContext || !image.matches('.project-card .image-wrap img')) return;
+  const url = image.currentSrc || image.src;
+  if (!coverTones.has(url)) {
+    sampleContext.drawImage(image,0,0,32,32);
+    const pixels = sampleContext.getImageData(0,0,32,32).data;
+    let total = 0, weights = 0;
+    for (let i=0; i<1024; i++) {
+      const x=i%32, y=Math.floor(i/32);
+      const weight = x<3 || x>=29 || y<3 || y>=29 ? 5 : 1;
+      total += weight * (.2126*pixels[i*4] + .7152*pixels[i*4+1] + .0722*pixels[i*4+2]);
+      weights += weight;
+    }
+    coverTones.set(url, total/weights >= 145);
+  }
+  image.closest('.image-wrap').classList.toggle('light-cover',coverTones.get(url));
+}, true);
+
 function card(p) {
   return p.film?filmCard(p):featuredCard(p);
 }
