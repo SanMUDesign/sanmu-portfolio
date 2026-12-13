@@ -70,7 +70,7 @@ const ambience=(()=>{
     source.loopStart=14.4;
     const volume=context.createGain();
     volume.gain.setValueAtTime(0,context.currentTime);
-    volume.gain.linearRampToValueAtTime(2,context.currentTime+2);
+    volume.gain.linearRampToValueAtTime(2.3,context.currentTime+2);
     source.connect(volume).connect(context.destination);
     source.start(0,14.4);
     updateButton();

@@ -199,17 +199,48 @@ function setupMotion() {
     if(actions) actions.inert=false;
     return;
   }
+  const aboutPage=main.querySelector('.about-page');
+  if(aboutPage){
+    aboutPage.querySelectorAll([
+      '.about-copy > *', '.capability-content > h2', '.capability-content > h3',
+      '.capability-matrix > div', '.software-matrix > div',
+      '.resume-section > h2', '.resume-item', '.award-item'
+    ].join(',')).forEach(row=>row.classList.add('reveal-item'));
+  }
   main.classList.add('motion-ready');
+  // Observe badges separately: a tall film cover can be visible before its caption.
+  const badges=main.querySelectorAll('.stamps:not(:empty)');
+  if(badges.length){
+    const badgeObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        entry.target.classList.add('in-view');
+        badgeObserver.unobserve(entry.target);
+      }
+    },{rootMargin:'0px 0px -12px 0px'});
+    badges.forEach(group=>badgeObserver.observe(group));
+    observers.push(badgeObserver);
+  }
+  let nextReveal=0;
   const revealObserver=new IntersectionObserver(entries=>{
+    // Keep rapid scrolling from queuing seconds of off-screen delays.
+    nextReveal=Math.min(nextReveal,performance.now()+220);
     let sequence=0;
     entries.forEach(entry=>{
       if(entry.isIntersecting) {
-        entry.target.style.setProperty('--reveal-delay',`${Math.min(sequence++*110,220)}ms`);
+        let delay=Math.min(sequence++*110,220);
+        if(aboutPage){
+          // Stagger adjacent rows, even when separate scroll events cross the threshold.
+          const now=performance.now();
+          delay=Math.max(0,nextReveal-now);
+          nextReveal=now+delay+(entry.target.matches('.resume-item,.award-item')?145:85);
+        }
+        entry.target.style.setProperty('--reveal-delay',delay+'ms');
         entry.target.classList.add('is-visible');
         if(!entry.target.hasAttribute('data-repeat')) revealObserver.unobserve(entry.target);
       } else if(entry.target.hasAttribute('data-repeat')) entry.target.classList.remove('is-visible');
     });
-  },{threshold:.06,rootMargin:'0px 0px -24px 0px'});
+  },{threshold:.06,rootMargin:aboutPage?'0px 0px -58px 0px':'0px 0px -24px 0px'});
   main.querySelectorAll('.reveal-item').forEach(element=>revealObserver.observe(element));
   observers.push(revealObserver);
   const printGroup=main.querySelector('[data-print]');

@@ -14,13 +14,13 @@
   overflow:visible;
   gap:var(--gap);
   inset:0 -5vh;
-  transform:translateY(calc(var(--site-header-height) / 2)) rotate(-2.5deg);
+  transform:translateY(calc(var(--site-header-height) / 2)) rotate(2.5deg);
   filter:blur(1.32px) saturate(.88);
   pointer-events:none;
 }
 .wall-row { min-height:0; }
 .wall-track,.wall-set { display:flex; width:max-content; height:100%; }
-.wall-track { animation:wall-drift 190s linear infinite; will-change:transform; }
+.wall-track { animation:wall-drift calc(190s / 1.5) linear infinite; will-change:transform; }
 .wall-set { gap:var(--gap); padding-right:var(--gap); }
 .wall-cell { width:auto; aspect-ratio:4/3; flex:none; height:100%; overflow:hidden; background:#151614 url("assets/wall/mosaic.webp") no-repeat; background-size:600% 500%; border-radius:5px; }
 .wall-cell img,.wall-cell video { width:100%; height:100%; display:block; object-fit:cover; object-position:center; }
@@ -97,9 +97,9 @@
 }
 
 .wall-row:nth-child(even) .wall-track { animation-direction:reverse; }
-.wall-row:nth-child(2) .wall-track { animation-delay:-48s; }
-.wall-row:nth-child(3) .wall-track { animation-delay:-100s; }
-.wall-row:nth-child(4) .wall-track { animation-delay:-145s; }
+.wall-row:nth-child(2) .wall-track { animation-delay:-32s; }
+.wall-row:nth-child(3) .wall-track { animation-delay:calc(-100s / 1.5); }
+.wall-row:nth-child(4) .wall-track { animation-delay:calc(-145s / 1.5); }
 body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 .hero-v2 h1 { font-size:clamp(54.167px,9.1667vw,137.5px); }
 .hero-bios .bio-en { font-size:8.25px; width:73.1%;max-width:348.5px;line-height:calc(1.31em + 2px); }
@@ -144,8 +144,8 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 .hero-v2 h1 .registered {font-size:clamp(13.75px,1.9167vw,30px);margin:7px 0 0 8px}
 .hero-identity .hero-awards {position:relative;top:5px}
 .hero-identity .hero-awards ul {gap:0}
-.hero-identity .hero-awards li {font-size:9px;line-height:14.6px}
-.hero-identity .hero-awards h2 {margin-bottom:5px}
+.hero-identity .hero-awards li {font-size:10.8px;line-height:17.52px}
+.hero-identity .hero-awards h2 {font-size:14.4px;line-height:1.35;margin-bottom:5px}
 @media(max-width:1050px){.hero-v2 .hero-cn{font-size:33.333px}}
 @media(max-width:700px){
   .hero-v2 .hero-cn{font-size:26.667px}
@@ -170,20 +170,58 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 }
 .project-card .image-wrap {--edge-color:var(--green);--edge-tip:#e4ffb0}
 .project-card .image-wrap.light-cover {--edge-color:#007139;--edge-tip:#003e21}
-.project-card .image-wrap::before,.project-card .image-wrap::after{
+/* Feather the trail inward along all four edges, with no opaque stroke. */
+.project-card .image-wrap::before,.project-card .image-wrap::after {
   content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-  opacity:0;transition:opacity .2s; padding:3px;
-  background:conic-gradient(from var(--edge-turn),transparent 0deg 210deg,var(--edge-color) 323deg,var(--edge-tip) 355deg,var(--edge-color) 360deg);
-  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude;
+  opacity:0;transition:opacity .35s;
+  --reach:14px;
+  mask:
+    linear-gradient(to bottom,#000,transparent var(--reach)),
+    linear-gradient(to top,#000,transparent var(--reach)),
+    linear-gradient(to right,#000,transparent var(--reach)),
+    linear-gradient(to left,#000,transparent var(--reach));
+  background:conic-gradient(from var(--edge-turn),
+    transparent 0deg 95deg, color-mix(in srgb,var(--edge-color) 22%,transparent) 230deg,
+    var(--edge-color) 328deg, var(--edge-tip) 352deg, transparent 360deg);
+  filter:blur(3px);
 }
-.project-card .image-wrap::after {padding:10px;filter:blur(5px);z-index:2}
+.project-card .image-wrap::after {
+  --reach:32px;
+  filter:blur(8px);
+  background:conic-gradient(from var(--edge-turn),transparent 0deg 260deg,var(--edge-color) 345deg,transparent 360deg);
+}
 .project-card:is(:hover,:focus-visible) .image-wrap::before,
-.project-card:is(:hover,:focus-visible) .image-wrap::after {opacity:1;animation:outline-travel 2.35s linear infinite}
-.project-card:is(:hover,:focus-visible) .image-wrap::after {opacity:.38}
+.project-card:is(:hover,:focus-visible) .image-wrap::after {opacity:.78;animation:outline-travel 2.35s linear infinite}
+.project-card:is(:hover,:focus-visible) .image-wrap::after {opacity:.42}
 @keyframes outline-travel {to{--edge-turn:360deg}}
 @media(prefers-reduced-motion:reduce){
- .project-card:is(:hover,:focus-visible) .image-wrap::before{animation:none;background:var(--edge-color)}
+ .project-card:is(:hover,:focus-visible) .image-wrap::before{animation:none;background:var(--edge-color);opacity:.5}
  .project-card:is(:hover,:focus-visible) .image-wrap::after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .motion-ready .about-page .reveal-item:not(.is-visible) {transform:translateY(22px)}
+  .motion-ready .reveal-item .stamp {opacity:0}
+  .motion-ready .reveal-item.is-visible .stamps.in-view .stamp {
+    --arrival:calc(var(--reveal-delay,0ms) + 330ms);
+    animation:stamp-enter .58s var(--arrival) ease-out forwards;
+  }
+  .motion-ready .reveal-item.is-visible .stamps.in-view .stamp:nth-child(2) {
+    --arrival:calc(var(--reveal-delay,0ms) + 480ms);
+  }
+  .motion-ready .reveal-item.is-visible .stamps.in-view .stamp::after {
+    content:"";position:absolute;inset:0;pointer-events:none;transform:skewX(-45deg);
+    background:linear-gradient(90deg,transparent 30%,#c3ff7855 44%,#f5ffdccc 50%,#c3ff7844 57%,transparent 70%) 100% 0/300% 100% no-repeat;
+    animation:stamp-shine .78s calc(var(--arrival) + 150ms) ease-in-out both;
+  }
+}
+@keyframes stamp-enter {
+  from {opacity:0;transform:translateY(6px)}
+  to {opacity:1;transform:none}
+}
+@keyframes stamp-shine {
+  from {background-position:100% 0;opacity:0}
+  35%,65% {opacity:.9}
+  to {background-position:0 0;opacity:0}
 }
 #ambience {position:absolute;right:calc(var(--pad) + 153px);top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:3px;height:34px;width:34px;color:var(--muted);background:transparent;border:none;cursor:pointer}
 #ambience i {display:block;width:2px;height:6px;background:currentColor;border-radius:2px}
