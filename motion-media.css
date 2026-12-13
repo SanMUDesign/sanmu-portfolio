@@ -14,7 +14,7 @@
   overflow:visible;
   gap:var(--gap);
   inset:0 -5vh;
-  transform:translateY(calc(var(--site-header-height) / 2)) rotate(2.5deg);
+  transform:translateY(calc(var(--site-header-height) / 2)) rotate(-2.5deg);
   filter:blur(1.32px) saturate(.88);
   pointer-events:none;
 }
@@ -22,7 +22,7 @@
 .wall-track,.wall-set { display:flex; width:max-content; height:100%; }
 .wall-track { animation:wall-drift calc(190s / 1.5) linear infinite; will-change:transform; }
 .wall-set { gap:var(--gap); padding-right:var(--gap); }
-.wall-cell { width:auto; aspect-ratio:4/3; flex:none; height:100%; overflow:hidden; background:#151614 url("assets/wall/mosaic.webp") no-repeat; background-size:600% 500%; border-radius:5px; }
+.wall-cell { width:auto; aspect-ratio:4/3; flex:none; height:100%; overflow:hidden; background-color:#151614;background-image:url("assets/wall/mosaic.webp"),var(--wall-preview,none);background-repeat:no-repeat; background-size:600% 500%; border-radius:5px; }
 .wall-cell img,.wall-cell video { width:100%; height:100%; display:block; object-fit:cover; object-position:center; }
 /* Ultra-wide windows can show more than one set of seven tiles. */
 .wall-set:nth-child(3) {display:none}
@@ -125,14 +125,12 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
   .resume-section .resume-item {grid-template-columns:minmax(0,1fr);gap:8px}
   .resume-item.job .stamps {justify-self:start;justify-content:flex-start;width:auto}
 }
-.award-list { position:relative;left:-10px; }
+.award-list { position:relative;left:-20px; }
 .portfolio-page {
   min-height:0;
   padding-bottom:18px;
 }
 .portfolio-page > .works-empty {border-bottom:0}
-.portfolio-grid:not(.fixed-columns) .project-reveal {margin-bottom:0}
-.portfolio-grid:not(.fixed-columns) .project-reveal + .project-reveal {margin-top:calc(var(--work-gap) * 2)}
 .portfolio-page > .project-preview-note {
   margin-top:clamp(28px,2.65vw,40px);
 }
@@ -174,7 +172,7 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 .project-card .image-wrap::before,.project-card .image-wrap::after {
   content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   opacity:0;transition:opacity .35s;
-  --reach:14px;
+  --reach:8px;
   mask:
     linear-gradient(to bottom,#000,transparent var(--reach)),
     linear-gradient(to top,#000,transparent var(--reach)),
@@ -183,11 +181,11 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
   background:conic-gradient(from var(--edge-turn),
     transparent 0deg 95deg, color-mix(in srgb,var(--edge-color) 22%,transparent) 230deg,
     var(--edge-color) 328deg, var(--edge-tip) 352deg, transparent 360deg);
-  filter:blur(3px);
+  filter:blur(1.8px);
 }
 .project-card .image-wrap::after {
-  --reach:32px;
-  filter:blur(8px);
+  --reach:19px;
+  filter:blur(4.8px);
   background:conic-gradient(from var(--edge-turn),transparent 0deg 260deg,var(--edge-color) 345deg,transparent 360deg);
 }
 .project-card:is(:hover,:focus-visible) .image-wrap::before,
@@ -234,3 +232,47 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 @media(prefers-reduced-motion:reduce){#ambience.playing i{animation:none}}
 @media(max-width:1050px){#ambience{right:var(--pad)}.site-header .header-note{visibility:hidden}}
 @media(max-width:700px){.site-header{padding-right:calc(var(--pad) + 30px)}#ambience{right:8px}.site-header nav{gap:clamp(8px,3vw,17px)}}
+
+/* Both lists share a single row grid and an A4 landscape frame. */
+.works-grid.fixed-columns .project-reveal {min-width:0}
+.works-grid .project-card.original-work .image-wrap {
+  width:100%;aspect-ratio:297/210;overflow:hidden;
+}
+.works-grid .project-card.original-work .image-wrap img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+}
+.works-grid [data-project="suyuanshijing"] .image-wrap {background:#000}
+.works-grid [data-project="suyuanshijing"] .original-work .image-wrap img {
+  width:94%;height:94%;inset:3%;clip-path:inset(2% 0);
+}
+@media(min-width:701px){
+  /* Leave room for the fixed navigation and the caption on short, wide screens. */
+  #selected,.portfolio-page {
+    --work-max:min(1440px,max(640px,calc((100svh - 220px) * 2.828 + var(--work-gap))));
+  }
+  #selected>.section-intro,#selected>.works-grid,#selected>.selected-footer {
+    width:var(--work-width);max-width:var(--work-max);
+  }
+}
+@media(max-width:700px){
+  .award-list {left:max(-20px,calc(10px - var(--pad)))}
+}
+.project-gallery {
+  --gallery-gap:clamp(8px,1vw,16px);
+  --row-limit:calc(100svh - var(--site-header-height) - 36px);
+}
+.project-gallery,.project-gallery .gallery-row {gap:var(--gallery-gap)}
+.project-gallery .gallery-row {grid-template-columns:var(--tracks)}
+.gallery-image img,.film-player {max-height:calc(100svh - var(--site-header-height) - 36px);object-fit:contain}
+@media(min-width:601px){
+  /* Scale a row as one unit so the gutters stay even at the viewport height limit. */
+  .project-gallery .gallery-row {
+    align-self:center;width:100%;
+    max-width:calc(var(--row-limit) * var(--ratio) + var(--gallery-gap) * var(--gaps));
+  }
+  .gallery-row:has(> :only-child) {width:50%}
+  .gallery-row.portrait-row:has(> :only-child) {width:33.333%}
+}
+@media(max-width:600px){
+  .project-gallery .gallery-row {grid-template-columns:minmax(0,1fr)}
+}

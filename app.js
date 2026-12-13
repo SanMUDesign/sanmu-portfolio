@@ -57,15 +57,19 @@ function home() {
     </div>
     <nav class="hero-actions" aria-label="探索作品与设计师"><a href="#/work"><span>查看作品</span><small>View Works</small><i aria-hidden="true">↗</i></a><a href="#/about"><span>关于设计师</span><small>About Designer</small><i aria-hidden="true">↗</i></a><a href="#/contact"><span>联系设计师</span><small>Contact Designer</small><i aria-hidden="true">↗</i></a></nav>
     <div class="hero-bottom"><a class="scroll-link mono" href="#selected">SCROLL TO EXPLORE <span>↓</span></a><div class="slide-controls"><button class="pause-btn" id="pause-slide" aria-label="暂停背景轮播">暂停</button></div></div>
-  </section><section id="selected"><div class="section-intro"><div><p class="eyebrow">01 / SELECTED WORK</p><h2>精选作品</h2></div><a class="text-link" href="#/work">全部作品 <span>↗</span></a></div><div class="works-grid featured-grid fixed-columns" id="home-grid">${projectColumns(featuredColumns)}</div><div class="selected-footer"><p class="project-preview-note">更多作品期待您的品鉴......</p><a class="text-link" href="#/work"><span class="link-label">查看完整作品集</span><span class="link-arrow" aria-hidden="true">↗</span></a></div></section><section class="home-outro"><p>好的设计，<br><span>从一次对话开始。</span></p><a class="text-link" href="#/contact"><span class="link-label">保持联系</span><span class="link-arrow" aria-hidden="true">↗</span></a></section>`;
+  </section><section id="selected"><div class="section-intro"><div><p class="eyebrow">01 / SELECTED WORK</p><h2>精选作品</h2></div><a class="text-link" href="#/work">全部作品 <span>↗</span></a></div><div class="works-grid featured-grid fixed-columns" id="home-grid">${featuredProjects.map(card).join('')}</div><div class="selected-footer"><p class="project-preview-note">更多作品期待您的品鉴......</p><a class="text-link" href="#/work"><span class="link-label">查看完整作品集</span><span class="link-arrow" aria-hidden="true">↗</span></a></div></section><section class="home-outro"><p>好的设计，<br><span>从一次对话开始。</span></p><a class="text-link" href="#/contact"><span class="link-label">保持联系</span><span class="link-arrow" aria-hidden="true">↗</span></a></section>`;
 }
 const projects = [...suppliedProjects,...films];
-const featuredProjects = ['xianyuanzhi','zhongguozhimai','xunmai','kanjianzhongguo','caomuyan','sanfu','dongtinglihei'].map(id=>projects.find(p=>p.id===id));
-const featuredColumns = [featuredProjects.slice(0,3),featuredProjects.slice(3)];
-const portfolioColumns = [
-  ['xianyuanzhi','zhongguozhimai','caomuyan','dongtinglihei','yuyin',...films.slice(0,3).map(p=>p.id)],
-  ['meiyu-activity','meiyu-exhibition','xunmai','kanjianzhongguo','youyunti','sanfu','suyuanshijing',...films.slice(3).map(p=>p.id)]
-].map(ids=>ids.map(id=>projects.find(p=>p.id===id)));
+const projectById = new Map(projects.map(p=>[p.id,p]));
+const featuredProjects = [
+  'xianyuanzhi','zhongguozhimai','xunmai','kanjianzhongguo','caomuyan',
+  'sanfu','dongtinglihei','yuyin','qiannianqijing','gutian'
+].map(id=>projectById.get(id));
+const portfolioProjects = [
+  'xianyuanzhi','meiyu-activity','zhongguozhimai','meiyu-exhibition',
+  'caomuyan','xunmai','dongtinglihei','kanjianzhongguo',
+  'yuyin','youyunti','sanfu','suyuanshijing',...films.map(p=>p.id)
+].map(id=>projectById.get(id));
 const categories = [['all','全部作品'],['keyvisual','主视觉设计'],['information','信息可视化'],['brand','品牌设计'],['spatial','空间视觉'],['type','字体设计'],['editorial','书籍版式'],['uiux','Ui/Ux设计'],['other',filmCategory]];
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Sample each cover after lazy loading. The moving outline sits on the outer 9%.
@@ -75,7 +79,7 @@ sampleCanvas.width = sampleCanvas.height = 32;
 const sampleContext = sampleCanvas.getContext('2d', {willReadFrequently:true});
 main.addEventListener('load', event => {
   const image = event.target;
-  if (!sampleContext || !image.matches('.project-card .image-wrap img')) return;
+  if (!sampleContext || image.hasAttribute('data-src') || !image.matches('.project-card .image-wrap img')) return;
   const url = image.currentSrc || image.src;
   if (!coverTones.has(url)) {
     sampleContext.drawImage(image,0,0,32,32);
@@ -92,16 +96,20 @@ main.addEventListener('load', event => {
   image.closest('.image-wrap').classList.toggle('light-cover',coverTones.get(url));
 }, true);
 
-function card(p) {
-  return p.film?filmCard(p):featuredCard(p);
+function card(p,index) {
+  const eager=index<2 && (main.dataset.page==='work'||location.hash==='#selected');
+  return p.film?filmCard(p,eager):featuredCard(p,eager);
 }
-function projectColumns(columns) {
-  return columns.map(column=>`<div class="project-column">${column.map(card).join('')}</div>`).join('');
+function coverSource(p) {
+  const key='covers/'+p.id;
+  return imageManifest[key] ? key : (p.cardCover || p.gallery[0]).src;
 }
-function featuredCard(p) {
-  const cover=p.cardCover || p.gallery[0];
+function coverImage(p,eager) {
+  return artworkImage(coverSource(p),p.title,cardImageSizes,eager);
+}
+function featuredCard(p,eager) {
   return `<div class="project-reveal reveal-item" data-project="${p.id}"><a class="project-card original-work featured-card" href="#/project/${p.id}" aria-label="查看${escapeHtml(p.title)}">
-    <div class="image-wrap artwork-protected">${artworkImage(cover.src,cover.alt,cardImageSizes)}</div>
+    <div class="image-wrap artwork-protected">${coverImage(p,eager)}</div>
     <span class="card-arrow" aria-hidden="true">↗</span>
     <div class="card-meta"><div class="featured-title"><h3>${escapeHtml(p.title)}</h3><p class="caption-en" lang="en">${escapeHtml(p.english)}</p></div>
       <div class="featured-info"><p class="caption-category">${p.label} — ${p.year}</p><p class="caption-en" lang="en">${p.labelEnglish} — ${p.year}</p><p class="caption-client">${escapeHtml(p.featuredClient)}</p><p class="caption-en" lang="en">${escapeHtml(p.featuredClientEnglish)}</p></div>
@@ -109,11 +117,11 @@ function featuredCard(p) {
 }
 function portfolio(category='all') {
   if(!categories.some(c=>c[0]===category)) category='all';
-  const filtered=projects.filter(p=>category==='all'||p.category===category);
-  return `<section class="inner-page portfolio-page"><div class="page-heading"><div><p class="eyebrow">02 / PORTFOLIO</p><h1 class="page-title">作品，是我的表达。<br><span>Selected works.</span></h1></div><p class="aside">从视觉策略到落地呈现，<br>在不同媒介中探索设计的可能。</p></div><nav class="filters" aria-label="作品类别">${categories.map(([id,label])=>`<a href="#/work${id==='all'?'':'/'+id}" class="${category===id?'selected':''}" ${category===id?'aria-current="page"':''}>${label}<small>${String(id==='all'?projects.length:projects.filter(p=>p.category===id).length).padStart(2,'0')}</small></a>`).join('')}</nav><div class="works-grid portfolio-grid ${category==='all'?'fixed-columns':''}" aria-label="${categories.find(c=>c[0]===category)[1]}">${category==='all'?projectColumns(portfolioColumns):filtered.map(card).join('')}</div>${filtered.length?'':'<div class="works-empty"><p class="empty-title">此类别作品整理中</p><p class="empty-title-en" lang="en">Works in this category are being curated.</p><span class="empty-note">新的设计项目即将呈现</span><span class="empty-note-en" lang="en">New design projects are coming soon.</span></div>'}<p class="project-preview-note">更多作品期待您的品鉴......</p></section>`;
+  const filtered=category==='all'?portfolioProjects:projects.filter(p=>p.category===category);
+  return `<section class="inner-page portfolio-page"><div class="page-heading"><div><p class="eyebrow">02 / PORTFOLIO</p><h1 class="page-title">作品，是我的表达。<br><span>Selected works.</span></h1></div><p class="aside">从视觉策略到落地呈现，<br>在不同媒介中探索设计的可能。</p></div><nav class="filters" aria-label="作品类别">${categories.map(([id,label])=>`<a href="#/work${id==='all'?'':'/'+id}" class="${category===id?'selected':''}" ${category===id?'aria-current="page"':''}>${label}<small>${String(id==='all'?projects.length:projects.filter(p=>p.category===id).length).padStart(2,'0')}</small></a>`).join('')}</nav><div class="works-grid portfolio-grid fixed-columns" aria-label="${categories.find(c=>c[0]===category)[1]}">${filtered.map(card).join('')}</div>${filtered.length?'':'<div class="works-empty"><p class="empty-title">此类别作品整理中</p><p class="empty-title-en" lang="en">Works in this category are being curated.</p><span class="empty-note">新的设计项目即将呈现</span><span class="empty-note-en" lang="en">New design projects are coming soon.</span></div>'}<p class="project-preview-note">更多作品期待您的品鉴......</p></section>`;
 }
 function about() {
-  const portrait=profile.portrait?artworkImage(profile.portrait,'林俊杰个人照片','(max-width: 700px) 270px, 310px',true,'portrait'):'<div class="portrait-placeholder"><span>个人照片</span><small>PORTRAIT / 待补充</small></div>';
+  const portrait=profile.portrait?artworkImage(profile.portrait,'林俊杰个人照片',portraitSizes,true,'portrait'):'<div class="portrait-placeholder"><span>个人照片</span><small>PORTRAIT / 待补充</small></div>';
   return `<section class="inner-page about-page"><div class="page-heading"><div><p class="eyebrow">01 / ABOUT ME</p><h1 class="page-title">保持好奇。<br><span>让想法生长。</span></h1></div><p class="aside">视觉传达设计专业硕士<br>主视觉 / 空间视觉 / 品牌设计</p></div>
     <div class="about-lead"><div class="about-identity"><div class="portrait-wrap artwork-protected reveal-item" data-repeat>${portrait}</div><div class="about-name reveal-item" data-repeat><span class="about-wordmark">SanMu</span><small>林俊杰</small><span class="mono">THOUGHTFUL BY DESIGN.</span></div></div><div class="about-copy"><h2>在秩序中寻找变化，<br>在日常中发现灵感。</h2><p class="about-cn">${profile.about}</p><p class="about-en" lang="en">${profile.aboutEn}</p></div></div>
     <section class="capability-section"><div class="capability-content"><h2>综合设计素质<small>COMPREHENSIVE DESIGN EXPERTISE</small></h2><h3>设计能力 <span>DESIGN CAPABILITIES</span></h3><div class="capability-matrix">${capabilities.map(([cn,en])=>`<div><span>${cn}</span><small lang="en">${en}</small></div>`).join('')}</div><h3>设计软件 <span>DESIGN SOFTWARE</span></h3><div class="software-matrix">${software.map((name,i)=>`<div><span class="mono">${String(i+1).padStart(2,'0')}</span>${name}</div>`).join('')}</div></div></section>
@@ -132,18 +140,32 @@ function contactIcon(kind){
 function contact() {
   return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">诚盼实习契机，愿共筑高质量视觉方案。</p><div class="contact-row"><span class="label">${contactIcon("mail")}邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("wechat")}微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("phone")}电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
 }
+// Keep numeric order within each orientation, including incomplete last rows.
+function galleryRows(p) {
+  const groups=new Map();
+  for(const img of [...p.gallery].sort((a,b)=>a.number-b.number)){
+    const columns=img.height>img.width?3:2;
+    if(!groups.has(columns))groups.set(columns,[]);
+    groups.get(columns).push(img);
+  }
+  const rows=[], remainder=[];
+  for(const [columns,group] of groups){
+    for(let i=0;i<group.length;i+=columns){
+      const images=group.slice(i,i+columns);
+      if(images.length===1)remainder.push(...images);
+      else rows.push({images});
+    }
+  }
+  if(remainder.length)rows.push({images:remainder});
+  return rows;
+}
 function projectGallery(p) {
-  const images=[...p.gallery].sort((a,b)=>a.number-b.number);
-  const portraitCount=images.filter(img=>img.height>img.width).length;
-  const rows=[];
-  let pair=[];
-  const flush=()=>{if(pair.length){rows.push({portrait:true,images:pair});pair=[]}};
-  images.forEach(img=>{
-    if(img.height>img.width){pair.push(img);if(pair.length===2)flush()}
-    else{flush();rows.push({portrait:false,images:[img]})}
-  });
-  flush();
-  return `<div class="project-gallery">${rows.map(row=>`<div class="gallery-row ${row.portrait?(portraitCount===1?'single-portrait-row':'portrait-row'):'landscape-row'}">${row.images.map(img=>`<div class="gallery-image artwork-protected" data-number="${img.number}">${artworkImage(img.src,img.alt,row.portrait&&portraitCount!==1?'46vw':'92vw')}</div>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="project-gallery">${galleryRows(p).map(({images},index)=>{
+    const tracks=images.map(img=>`minmax(0,${(img.width/img.height).toFixed(3)}fr)`).join(' ');
+    const portrait=images.every(img=>img.height>img.width);
+    const ratio=images.reduce((sum,img)=>sum+img.width/img.height,0).toFixed(5);
+    return `<div class="gallery-row ${portrait?'portrait-row':'landscape-row'}" style="--tracks:${tracks};--ratio:${ratio};--gaps:${images.length-1}">${images.map(img=>`<div class="gallery-image artwork-protected" data-number="${img.number}">${artworkImage(img.src,img.alt,gallerySizes(img),index===0)}</div>`).join('')}</div>`;
+  }).join('')}</div>`;
 }
 function detail(id) {
   const p=projects.find(item=>item.id===id);
@@ -252,9 +274,31 @@ function setupMotion() {
     observers.push(printObserver);
   }
 }
+// State belongs to each history entry, so the same project can have different origins.
+history.scrollRestoration='manual';
+main.addEventListener('click',event=>{
+  if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+  const link=event.target.closest('a.project-card, a.detail-next, a.back-link');
+  if(!link)return;
+  if(link.matches('.back-link')){
+    if(history.state?.origin){event.preventDefault();history.back()}
+    return;
+  }
+  event.preventDefault();
+  const item=link.closest('.project-reveal');
+  const position={
+    y:window.scrollY, filters:main.querySelector('.filters')?.scrollLeft||0,
+    id:item?.dataset.project, top:item?.getBoundingClientRect().top, width:innerWidth, height:innerHeight
+  };
+  const label=main.dataset.page==='home'?'精选作品':main.dataset.page==='project'?'上一个作品':main.querySelector('.portfolio-grid').getAttribute('aria-label');
+  history.replaceState({...history.state,position},'');
+  history.pushState({origin:{href:location.hash||'#/',label}},'',link.hash);
+  route();
+});
 function route() {
   const hash=location.hash;
-  if(hash==='#selected' && main.dataset.page==='home') {
+  const {position,origin}=history.state||{};
+  if(hash==='#selected' && main.dataset.page==='home' && !position) {
     document.querySelector('#selected').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});
     return;
   }
@@ -280,28 +324,44 @@ function route() {
   const imageObserver=loadArtworkNearViewport();
   if(imageObserver) observers.push(imageObserver);
   fitProjectAwards();
-  if(page==='work')primeFilms();
+  if(page==='project' && origin){
+    const back=main.querySelector('.back-link');
+    if(back){back.href=origin.href;back.textContent='← 返回'+origin.label}
+  }
+  primeMedia();
   if(page==='home')disposeSlideshow=startWall();
   const video=main.querySelector('.film-player');
   ambience.setFilm(Boolean(video));
   if(video)disposeSlideshow=mountFilm(video);
   document.title=({home:'首页',about:'关于我',work:'作品集',contact:'联系',project:projects.find(p=>p.id===parts[1])?.title}[page]||'首页')+' — SanMu 林俊杰';
-  window.scrollTo({top:filterChange?previousScroll:0,behavior:'instant'});
+  const item=position?.id && main.querySelector(`.project-reveal[data-project="${position.id}"]`);
+  let top=position?.y ?? (filterChange?previousScroll:0);
+  if(item && (position.width!==innerWidth || position.height!==innerHeight)){
+    top=window.scrollY+item.getBoundingClientRect().top-Math.min(position.top,innerHeight*.35);
+  }
+  window.scrollTo({top,behavior:'instant'});
+  if(position){
+    for(const row of main.querySelectorAll('.project-reveal')){
+      const rect=row.getBoundingClientRect();
+      if(rect.bottom>0 && rect.top<innerHeight)row.classList.add('is-visible');
+    }
+  }
   setupMotion();
   if(page==='work'){
     const filters=main.querySelector('.filters');
     const current=filters.querySelector('.selected');
-    filters.scrollLeft=filterScroll;
+    filters.scrollLeft=position?.filters ?? filterScroll;
     const tab=current.getBoundingClientRect(), strip=filters.getBoundingClientRect();
-    if(tab.left<strip.left || tab.right>strip.right){
+    if(!position && (tab.left<strip.left || tab.right>strip.right)){
       filters.scrollLeft += (tab.left+tab.right-strip.left-strip.right)/2;
     }
     if(filterChange)current.focus({preventScroll:true});
   }
-  if(!filterChange)main.focus({preventScroll:true});
-  if(selected)requestAnimationFrame(()=>document.querySelector('#selected').scrollIntoView({behavior:'instant'}));
+  if(item)item.querySelector('a').focus({preventScroll:true});
+  else if(!filterChange)main.focus({preventScroll:true});
+  if(selected && !position)requestAnimationFrame(()=>document.querySelector('#selected')?.scrollIntoView({behavior:'instant'}));
 }
-// Use the same category destination for keyboard and pointer navigation.
+// Use the same history entry for keyboard and pointer navigation.
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || event.isComposing ||
       document.fullscreenElement || document.webkitFullscreenElement) return;

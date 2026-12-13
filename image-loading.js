@@ -1,11 +1,21 @@
-/* Web-sized artwork, loaded near the viewport. Originals are not served here. */
-const cardImageSizes = '(max-width: 700px) calc(100vw - 48px), 46vw';
+const cardImageSizes = '(max-width: 700px) 88vw, 46vw';
+const portraitSizes = '(max-width: 700px) 270px, 310px';
+const gallerySizes = img => img.height>img.width ? '(max-width: 600px) 88vw, 31vw' : '(max-width: 600px) 88vw, 46vw';
+function imageSources(asset){
+  return asset.variants.map(v => `${v.src} ${v.width}w`).join(', ');
+}
 function artworkImage(src, alt, sizes, eager = false, className = '') {
   const asset = imageManifest[src];
   const fallback = asset.variants.find(v => v.width >= 1280) || asset.variants.at(-1);
-  const srcset = asset.variants.map(v => `${v.src} ${v.width}w`).join(', ');
-  return `<img class="${className}" ${eager ? 'src' : 'data-src'}="${fallback.src}" ${eager ? 'srcset' : 'data-srcset'}="${srcset}" sizes="${sizes}" width="${asset.width}" height="${asset.height}" alt="${escapeHtml(alt)}" decoding="async" draggable="false" ${eager ? 'fetchpriority="high"' : ''}>`;
+  const srcset = imageSources(asset);
+  const source = eager
+    ? `src="${fallback.src}" srcset="${srcset}" fetchpriority="high"`
+    : `src="${asset.preview}" data-src="${fallback.src}" data-srcset="${srcset}"`;
+  return `<img class="${className}" ${source} sizes="${sizes}" width="${asset.width}" height="${asset.height}" style="aspect-ratio:${asset.width}/${asset.height};background:center / cover no-repeat url(${asset.preview})" alt="${escapeHtml(alt)}" decoding="async" draggable="false">`;
 }
+document.addEventListener('load',event=>{
+  if(event.target.matches?.('img[draggable="false"]') && !event.target.hasAttribute('data-src'))event.target.style.background='';
+},true);
 function loadArtworkNearViewport() {
   const images = [...document.querySelectorAll('img[data-src]')];
   const load = img => {
@@ -17,14 +27,84 @@ function loadArtworkNearViewport() {
   if (!('IntersectionObserver' in window)) { images.forEach(load); return null; }
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { load(entry.target); observer.unobserve(entry.target); }
-  }), { rootMargin: '250px 0px' });
+  }), { rootMargin: '75% 0px' });
   images.forEach(img => observer.observe(img));
   return observer;
 }
-function heroImageSource(project) {
-  const variants = imageManifest[project.heroImage || project.image].variants;
-  const width = Math.min(1600, innerWidth * Math.min(devicePixelRatio || 1, 2));
-  return (variants.find(v => v.width >= width) || variants.at(-1)).src;
+
+// Use the same responsive candidate as the rendered image. Keep speculative
+// traffic below visible media and suspend the queue during video playback.
+const pendingMedia=new Map(), warmedMedia=new Set();
+let warming=0, scheduled=false, started=false;
+function queueMedia(key,load,urgent=false){
+  if(warmedMedia.has(key))return;
+  if(urgent || !pendingMedia.has(key))pendingMedia.set(key,{load,urgent});
+}
+function queueImage(src,sizes,urgent=false){
+  queueMedia(src+' '+sizes,()=>new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=resolve;
+    image.onerror=reject;
+    image.fetchPriority='low';
+    image.sizes=sizes;
+    image.srcset=imageSources(imageManifest[src]);
+  }),urgent);
+}
+function drainMedia(){
+  scheduled=false;
+  const player=document.querySelector('.film-player');
+  if(document.hidden || (player && !player.ended))return;
+  while(warming<2 && pendingMedia.size){
+    const [key,task]=[...pendingMedia].find(([,t])=>t.urgent) || pendingMedia.entries().next().value;
+    pendingMedia.delete(key);
+    warmedMedia.add(key);
+    warming++;
+    task.load().catch(()=>warmedMedia.delete(key)).finally(()=>{
+      warming--;
+      scheduleMedia();
+    });
+  }
+}
+function scheduleMedia(){
+  if(!pendingMedia.size || scheduled || warming>=2)return;
+  scheduled=true;
+  if(window.requestIdleCallback)requestIdleCallback(drainMedia,{timeout:400});
+  else setTimeout(drainMedia,60);
+}
+function queueProject(p,urgent=false){
+  if(p.film)queueMedia(p.id,()=>warmFilm(p),urgent);
+  else for(const img of galleryRows(p)[0].images)queueImage(img.src,gallerySizes(img),urgent);
+}
+function primeMedia(){
+  const connection=navigator.connection;
+  if(connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType))return;
+  if(!started){
+    started=true;
+    const order=[...new Set([...featuredProjects,...portfolioProjects])];
+    for(const p of order)queueImage(coverSource(p),cardImageSizes);
+    if(profile.portrait)queueImage(profile.portrait,portraitSizes);
+    if(connection?.effectiveType!=='3g'){
+      for(const p of order)queueProject(p);
+      for(const p of suppliedProjects)for(const img of p.gallery)queueImage(img.src,gallerySizes(img));
+    }
+    document.addEventListener('visibilitychange',scheduleMedia);
+    document.addEventListener('ended',scheduleMedia,true);
+  }
+  const filmObserver='IntersectionObserver' in window && new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      queueProject(projectById.get(entry.target.dataset.project),true);
+      filmObserver.unobserve(entry.target);
+      scheduleMedia();
+    }
+  },{rootMargin:'250px 0px'});
+  if(filmObserver)observers.push(filmObserver);
+  for(const card of main.querySelectorAll('.project-reveal')){
+    const p=projectById.get(card.dataset.project);
+    if(p.film && filmObserver)filmObserver.observe(card);
+    const prioritize=()=>{queueProject(p,true);scheduleMedia()};
+    for(const type of ['pointerenter','focusin','touchstart'])card.addEventListener(type,prioritize,{once:true,passive:true});
+  }
+  scheduleMedia();
 }
 
 // Discourage routine image saving without interfering with navigation or text copying.

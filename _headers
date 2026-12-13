@@ -8,3 +8,11 @@
   Cache-Control: public, max-age=0, must-revalidate
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
+/assets/wall/*
+  Cache-Control: public, max-age=604800
+/assets/fonts/*
+  Cache-Control: public, max-age=604800
+/assets/films/*
+  Cache-Control: public, max-age=604800
+/assets/player/*
+  Cache-Control: public, max-age=604800

@@ -49,6 +49,7 @@ function startWall(){
     for(const entry of entries)entry.isIntersecting?visible.add(entry.target):visible.delete(entry.target);
     sync();
   });
+  hero.style.setProperty('--wall-preview','url('+wallPreview+')');
   const poster=new Image();
   poster.src='assets/wall/mosaic.webp';
   poster.decode().catch(()=>{}).then(()=>{
@@ -68,8 +69,8 @@ const filmStamps={
   jipuzhige:seriesStamps,huzumishi:seriesStamps,qiannianqijing:seriesStamps,
   siteng:['腾讯公司','腾讯卫视']
 };
-function filmCard(p){
-  return '<div class="project-reveal reveal-item" data-project="'+p.id+'"><a class="project-card featured-card original-work" href="#/project/'+p.id+'"><div class="image-wrap artwork-protected"><img loading="lazy" draggable="false" width="960" height="540" src="'+p.root+'/poster.jpg" alt=""></div><div class="card-meta film-caption"><h3>'+p.title+'</h3>'+stamps(filmStamps[p.id])+'<span class="film-link">播放影片 ↗</span></div></a></div>';
+function filmCard(p,eager){
+  return '<div class="project-reveal reveal-item" data-project="'+p.id+'"><a class="project-card featured-card original-work" href="#/project/'+p.id+'"><div class="image-wrap artwork-protected">'+coverImage(p,eager)+'</div><div class="card-meta film-caption"><h3>'+p.title+'</h3>'+stamps(filmStamps[p.id])+'<span class="film-link">播放影片 ↗</span></div></a></div>';
 }
 function filmPage(p,next){
   return '<article class="inner-page project-detail"><a class="back-link" href="#/work/other">← 返回'+filmCategory+'</a><h1 class="page-title">'+p.title+'</h1><video class="film-player artwork-protected" autoplay controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="auto" aria-label="'+p.title+'" poster="'+p.root+'/poster.jpg" data-stream="'+p.root+'/film.m3u8"></video><p class="film-error" role="status"></p><a class="detail-next" href="#/project/'+next.id+'"><div><small>NEXT PROJECT / 下一个作品</small><strong>'+next.title+'</strong></div><span>↗</span></a></article>';
@@ -80,29 +81,13 @@ function loadPlayer(){
       const s=document.createElement('script');s.src='assets/player/hls.light.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s);
     }).catch(err=>{playerLibrary=null;throw err});
 }
-const warmedFilms=new Set();
-function primeFilms(){
-  const cards=[...document.querySelectorAll('.portfolio-grid [data-project]')].filter(card=>films.some(f=>f.id===card.dataset.project));
-  if(!cards.length || navigator.connection?.saveData)return;
-  const prime=card=>{
-    const film=films.find(f=>f.id===card.dataset.project);
-    if(warmedFilms.has(film.id))return;
-    warmedFilms.add(film.id);
-    if(!document.createElement('video').canPlayType('application/vnd.apple.mpegurl'))loadPlayer().catch(()=>{});
-    Promise.all(['film.m3u8','part-000.ts'].map(async name=>{
-      const result=await fetch(film.root+'/'+name,{cache:'force-cache',priority:'low'});
-      if(!result.ok)throw Error();
-      await result.arrayBuffer();
-    })).catch(()=>warmedFilms.delete(film.id));
-  };
-  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
-    if(e.isIntersecting){prime(e.target);observer.unobserve(e.target)}
-  }),{threshold:.12});
-  for(const card of cards){
-    observer.observe(card);
-    for(const event of ['pointerenter','focusin','touchstart'])card.addEventListener(event,()=>prime(card),{once:true,passive:true});
-  }
-  observers.push(observer);
+async function warmFilm(film) {
+  if(!document.createElement('video').canPlayType('application/vnd.apple.mpegurl'))loadPlayer().catch(()=>{});
+  await Promise.all(['film.m3u8','part-000.ts'].map(async name=>{
+    const result=await fetch(film.root+'/'+name,{cache:'force-cache',priority:'low'});
+    if(!result.ok)throw Error('Film prefetch failed');
+    await result.arrayBuffer();
+  }));
 }
 function mountFilm(video){
   video.volume=0.5;

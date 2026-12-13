@@ -5,11 +5,18 @@
   <meta name="description" content="林俊杰 SanMu — 视觉传达设计作品集。品牌、视觉与编辑设计。">
   <title>SanMu 林俊杰 — 视觉设计作品集</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23080808'/%3E%3Ctext x='7' y='29' fill='%23c1dc91' font-size='28' font-family='Arial' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+  <script>
+    if (['', '#/', '#/home'].includes(location.hash)) {
+      const link=document.createElement('link');
+      link.rel='preload';link.as='image';link.href='assets/wall/mosaic.webp';link.fetchPriority='high';
+      document.head.append(link);
+    }
+  </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="refinements.css">
   <link rel="stylesheet" href="artwork.css">
   <link rel="stylesheet" href="portfolio-update.css?v=20261213-return">
-  <link rel="stylesheet" href="motion-media.css?v=20261213-cascade">
+  <link rel="stylesheet" href="motion-media.css?v=20261214-grid">
 </head>
 <body>
   <a class="skip-link" href="#main">跳转到内容</a>
@@ -21,11 +28,11 @@
   </header>
   <main id="main" tabindex="-1"></main>
   <footer><a href="#/" class="footer-mark">SanMu<span>®</span></a><p>以清晰的思考，创造有感知的设计。</p><a href="#/about" class="footer-about-link"><span class="link-label">查看设计师</span><span class="link-arrow" aria-hidden="true">↗</span></a><span class="footer-credit" lang="en">2026 LIN JUNJIE GRAPHIC DESIGN PORTFOLIO</span></footer>
-  <script src="image-manifest.js?v=20261213-exhibit"></script>
-  <script src="image-loading.js?v=20261012-optimized"></script>
-  <script src="project-assets.js?v=20261213-exhibit"></script>
-  <script src="motion-media.js?v=20261213-return"></script>
-  <script src="music.js?v=20261213-cascade"></script>
-  <script src="app.js?v=20261213-cascade"></script>
+  <script defer src="image-manifest.js?v=20261214-grid"></script>
+  <script defer src="image-loading.js?v=20261214-grid"></script>
+  <script defer src="project-assets.js?v=20261213-exhibit"></script>
+  <script defer src="motion-media.js?v=20261214-grid"></script>
+  <script defer src="music.js?v=20261213-cascade"></script>
+  <script defer src="app.js?v=20261214-grid"></script>
 </body>
 </html>
