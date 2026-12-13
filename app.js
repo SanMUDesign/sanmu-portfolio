@@ -110,7 +110,7 @@ function featuredCard(p) {
 function portfolio(category='all') {
   if(!categories.some(c=>c[0]===category)) category='all';
   const filtered=projects.filter(p=>category==='all'||p.category===category);
-  return `<section class="inner-page portfolio-page"><div class="page-heading"><div><p class="eyebrow">02 / PORTFOLIO</p><h1 class="page-title">作品，是我的表达。<br><span>Selected works.</span></h1></div><p class="aside">从视觉策略到落地呈现，<br>在不同媒介中探索设计的可能。</p></div><nav class="filters" aria-label="作品类别">${categories.map(([id,label])=>`<a href="#/work${id==='all'?'':'/'+id}" class="${category===id?'selected':''}" ${category===id?'aria-current="page"':''}>${label}<small>${String(id==='all'?projects.length:projects.filter(p=>p.category===id).length).padStart(2,'0')}</small></a>`).join('')}</nav><div class="works-grid portfolio-grid ${category==='all'?'fixed-columns':''}" aria-label="${categories.find(c=>c[0]===category)[1]}">${category==='all'?projectColumns(portfolioColumns):filtered.map(card).join('')}</div>${filtered.length?'<p class="project-preview-note">更多作品期待您的品鉴......</p>':'<div class="works-empty"><p class="empty-title">此类别作品整理中</p><p class="empty-title-en" lang="en">Works in this category are being curated.</p><span class="empty-note">新的设计项目即将呈现</span><span class="empty-note-en" lang="en">New design projects are coming soon.</span></div>'}</section>`;
+  return `<section class="inner-page portfolio-page"><div class="page-heading"><div><p class="eyebrow">02 / PORTFOLIO</p><h1 class="page-title">作品，是我的表达。<br><span>Selected works.</span></h1></div><p class="aside">从视觉策略到落地呈现，<br>在不同媒介中探索设计的可能。</p></div><nav class="filters" aria-label="作品类别">${categories.map(([id,label])=>`<a href="#/work${id==='all'?'':'/'+id}" class="${category===id?'selected':''}" ${category===id?'aria-current="page"':''}>${label}<small>${String(id==='all'?projects.length:projects.filter(p=>p.category===id).length).padStart(2,'0')}</small></a>`).join('')}</nav><div class="works-grid portfolio-grid ${category==='all'?'fixed-columns':''}" aria-label="${categories.find(c=>c[0]===category)[1]}">${category==='all'?projectColumns(portfolioColumns):filtered.map(card).join('')}</div>${filtered.length?'':'<div class="works-empty"><p class="empty-title">此类别作品整理中</p><p class="empty-title-en" lang="en">Works in this category are being curated.</p><span class="empty-note">新的设计项目即将呈现</span><span class="empty-note-en" lang="en">New design projects are coming soon.</span></div>'}<p class="project-preview-note">更多作品期待您的品鉴......</p></section>`;
 }
 function about() {
   const portrait=profile.portrait?artworkImage(profile.portrait,'林俊杰个人照片','(max-width: 700px) 270px, 310px',true,'portrait'):'<div class="portrait-placeholder"><span>个人照片</span><small>PORTRAIT / 待补充</small></div>';
@@ -257,13 +257,28 @@ function route() {
   document.title=({home:'首页',about:'关于我',work:'作品集',contact:'联系',project:projects.find(p=>p.id===parts[1])?.title}[page]||'首页')+' — SanMu 林俊杰';
   window.scrollTo({top:filterChange?previousScroll:0,behavior:'instant'});
   setupMotion();
-  if(filterChange){
+  if(page==='work'){
     const filters=main.querySelector('.filters');
+    const current=filters.querySelector('.selected');
     filters.scrollLeft=filterScroll;
-    filters.querySelector('.selected')?.focus({preventScroll:true});
-  } else main.focus({preventScroll:true});
+    const tab=current.getBoundingClientRect(), strip=filters.getBoundingClientRect();
+    if(tab.left<strip.left || tab.right>strip.right){
+      filters.scrollLeft += (tab.left+tab.right-strip.left-strip.right)/2;
+    }
+    if(filterChange)current.focus({preventScroll:true});
+  }
+  if(!filterChange)main.focus({preventScroll:true});
   if(selected)requestAnimationFrame(()=>document.querySelector('#selected').scrollIntoView({behavior:'instant'}));
 }
+// Use the same category destination for keyboard and pointer navigation.
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || event.isComposing ||
+      document.fullscreenElement || document.webkitFullscreenElement) return;
+  const back = main.querySelector('.project-detail .back-link');
+  if (!back) return;
+  event.preventDefault();
+  back.click();
+});
 window.addEventListener('hashchange',route);
 reducedMotion.addEventListener('change',()=>{if(main.dataset.page==='home')route();else setupMotion()});
 route();

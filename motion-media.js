@@ -25,7 +25,8 @@ function wallMarkup(){
       const video=film?'<video muted loop playsinline preload="none" data-clip="'+film.root+'/clip.mp4"></video>':'';
       return '<div class="wall-cell" style="background-position:'+position+'">'+video+'</div>';
     }).join('');
-    return '<div class="wall-row"><div class="wall-track"><div class="wall-set">'+cells+'</div><div class="wall-set">'+cells+'</div></div></div>';
+    const set='<div class="wall-set">'+cells+'</div>';
+    return '<div class="wall-row"><div class="wall-track">'+set.repeat(3)+'</div></div>';
   }).join('');
 }
 function startWall(){

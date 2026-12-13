@@ -68,7 +68,7 @@
 /* Fine adjustments from the annotated page review. */
 .hero-bios .bio-en { width:86%; max-width:410px; }
 .hero-bios .bio-cn { width:73%; max-width:423px; text-indent:0; text-align:right; text-align-last:right; }
-.about-name .about-wordmark { display:block; position:relative; left:-2px; }
+.about-name .about-wordmark { display:block; position:relative; left:-4px; }
 .works-empty p { color:var(--white); }
 .works-empty span { color:var(--muted); }
 .works-empty .empty-title { margin:0 0 7px; }

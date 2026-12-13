@@ -3,12 +3,17 @@
 @font-face { font-family:"Portfolio vivo Sans"; font-weight:700; font-style:normal; font-display:swap; src:local("vivoSans-Bold"),url("assets/fonts/Bold.woff2") format("woff2"); }
 @font-face { font-family:"Portfolio vivo Sans"; font-weight:800; font-style:normal; font-display:swap; src:local("vivoSans-ExtraBold"),url("assets/fonts/ExtraBold.woff2") format("woff2"); }
 .work-wall {
-  --gap: clamp(14px, 1.2vw, 24px);
+  --base-gap: clamp(14px, 1.2vw, 24px);
+  /* Use the same spacing in both directions, with extra breathing room on tall screens. */
+  --gap: clamp(var(--base-gap), calc((28svh - 9.5vw - var(--site-header-height) + 2 * var(--base-gap)) / 3), 32px);
   display:grid;
-  grid-template-rows:repeat(4,minmax(0,1fr));
+  /* Two thirds of the former row height, centered below the header. */
+  grid-template-rows:repeat(4,calc(18% + 3.5vw - var(--base-gap) / 2));
+  align-content:center;
+  overflow:visible;
   gap:var(--gap);
-  inset:calc(-4% - 10.5vw) -13vh;
-  transform:rotate(-5deg);
+  inset:0 -5vh;
+  transform:translateY(calc(var(--site-header-height) / 2)) rotate(-2.5deg);
   filter:blur(1.32px) saturate(.88);
   pointer-events:none;
 }
@@ -18,7 +23,13 @@
 .wall-set { gap:var(--gap); padding-right:var(--gap); }
 .wall-cell { width:auto; aspect-ratio:4/3; flex:none; height:100%; overflow:hidden; background:#151614 url("assets/wall/mosaic.webp") no-repeat; background-size:600% 500%; border-radius:5px; }
 .wall-cell img,.wall-cell video { width:100%; height:100%; display:block; object-fit:cover; object-position:center; }
-@keyframes wall-drift { to { transform:translateX(-50%); } }
+/* Ultra-wide windows can show more than one set of seven tiles. */
+.wall-set:nth-child(3) {display:none}
+@media (min-aspect-ratio: 12/5) {
+  .wall-set:nth-child(3) {display:flex}
+  .wall-track {--drift:-33.333333%}
+}
+@keyframes wall-drift { to { transform:translateX(var(--drift,-50%)); } }
 .hero.hero-v2:before { background:linear-gradient(90deg,#06070669,transparent 53%,#06070666),linear-gradient(0deg,#060706b8,#06070669 44%,#06070699),#05060530; }
 .hero-bios .bio-cn { line-height:1.5975; }
 .name-discipline { font-size:15px; overflow:hidden; width:14em; max-width:48%; white-space:nowrap; }
@@ -114,12 +125,23 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
   .resume-item.job .stamps {justify-self:start;justify-content:flex-start;width:auto}
 }
 .award-list { position:relative;left:-10px; }
+.portfolio-page {
+  display:flex;
+  flex-direction:column;
+  padding-bottom:18px;
+}
+.portfolio-page > .works-empty {border-bottom:0}
+.portfolio-page > .project-preview-note {
+  margin-top:auto;
+  padding-top:clamp(64px,6vw,90px);
+}
 .contact-row .label {display:inline-flex;align-items:center;gap:.6em}
 .contact-row .label svg {width:1.25em;height:1.25em;flex:none}
 @property --edge-turn { syntax:'<angle>'; inherits:false; initial-value:0deg; }
 
 .hero-v2 .hero-cn {font-size:clamp(29.167px,3.5vw,53.333px)}
 .hero-v2 h1 .registered {font-size:clamp(13.75px,1.9167vw,30px);margin:7px 0 0 8px}
+.hero-identity .hero-awards {position:relative;top:5px}
 .hero-identity .hero-awards ul {gap:0}
 .hero-identity .hero-awards li {font-size:9px;line-height:14.6px}
 .hero-identity .hero-awards h2 {margin-bottom:5px}
