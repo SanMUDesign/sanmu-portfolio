@@ -164,7 +164,10 @@ const suppliedProjects = [
     "year": "2026",
     "client": "自制作品",
     "support": "",
-    "awards": [],
+    "awards": [
+      "2026中国——东盟设计周 一等奖入展",
+      "ktk靳埭强设计奖 铜奖"
+    ],
     "image": "assets/projects/caomuyan/1.jpg",
     "alt": "草木言 · 作品图 1",
     "gallery": [
@@ -227,7 +230,10 @@ const suppliedProjects = [
     ],
     "supplied": true,
     "english": "Words of Herbs",
-    "awardsEnglish": [],
+    "awardsEnglish": [
+      "First Prize and Exhibition Selection — 2026 China–ASEAN Design Week",
+      "Bronze Award — Kan Tai-keung Design Award"
+    ],
     "heroImage": "assets/hero/caomuyan.jpg",
     "labelEnglish": "Editorial Design",
     "featuredClient": "自制作品",
@@ -725,7 +731,10 @@ const suppliedProjects = [
     "client": "自制作品",
     "support": "",
     "awards": [
-      "第14届全国高校数字艺术设计大赛 省级三等奖"
+      "第14届全国高校数字艺术设计大赛 省级三等奖",
+      "2026海峡两岸汉字文化创意大赛 优秀奖",
+      "2026中国——东盟设计周 三等奖入展",
+      "ktk靳埭强设计奖 铜奖"
     ],
     "image": "assets/projects/dongtinglihei/1.jpg",
     "alt": "洞庭隶黑 · 作品图 1",
@@ -790,7 +799,10 @@ const suppliedProjects = [
     "supplied": true,
     "english": "Dongting Clerical Black",
     "awardsEnglish": [
-      "Provincial Third Prize — 14th National University Digital Art & Design Awards"
+      "Provincial Third Prize — 14th National University Digital Art & Design Awards",
+      "Excellence Award — 2026 Cross-Strait Chinese Character Cultural Creativity Competition",
+      "Third Prize and Exhibition Selection — 2026 China–ASEAN Design Week",
+      "Bronze Award — Kan Tai-keung Design Award"
     ],
     "heroImage": "assets/hero/dongtinglihei.jpg",
     "labelEnglish": "Type Design",
@@ -813,7 +825,9 @@ const suppliedProjects = [
     "year": "2024",
     "client": "自制作品",
     "support": "",
-    "awards": [],
+    "awards": [
+      "2026海峡两岸汉字文化创意大赛 入围奖"
+    ],
     "image": "assets/projects/youyunti/1.jpg",
     "alt": "游云体 · 作品图 1",
     "gallery": [
@@ -939,7 +953,9 @@ const suppliedProjects = [
     ],
     "supplied": true,
     "english": "Youyun Script",
-    "awardsEnglish": [],
+    "awardsEnglish": [
+      "Finalist — 2026 Cross-Strait Chinese Character Cultural Creativity Competition"
+    ],
     "labelEnglish": "Type Design",
     "featuredClient": "自制作品",
     "featuredClientEnglish": "Self-initiated Project"

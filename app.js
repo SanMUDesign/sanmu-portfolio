@@ -100,7 +100,7 @@ function about() {
 function contactIcon(kind){
   const paths={
     mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
-    wechat:'<path d="M13.8 13a7.5 7.5 0 0 1-6.5 1.6l-3.2 1.2.8-2.8A6 6 0 0 1 2 8.3c0-3.4 3.3-6 7.4-6 3.5 0 6.6 2.1 7.2 5"/><path d="M22 14.2c0 1.7-.9 3.1-2.3 4.1l.6 2.2-2.7-.9a8 8 0 0 1-2.1.3c-3.6 0-6.5-2.5-6.5-5.7s2.9-5.6 6.5-5.6 6.5 2.5 6.5 5.6Z"/>',
+    wechat:'<path d="M16.3 7.1C15.7 4.3 12.8 2.5 9 2.5 4.7 2.5 1.5 5.3 1.5 8.7c0 2 1.1 3.6 3 4.9l-.7 2.5 3.1-1.5.8.1"/><path d="M22.5 14.7c0-3.1-2.9-5.5-6.6-5.5s-6.6 2.4-6.6 5.5 2.9 5.5 6.6 5.5c.7 0 1.3-.1 2-.3l2.9 1.4-.7-2.4a5.3 5.3 0 0 0 2.4-4.2Z"/><path d="M6.2 7.2h.25m5.05 0h.25m1.85 6.5h.25m4.15 0h.25" stroke-width="1.9"/>',
     phone:'<path d="m5.4 3 3-.7 2.1 5-2.2 1.9a14.7 14.7 0 0 0 6.5 6.5l1.9-2.2 5 2.1-.7 3c-.4 1.5-1.7 2.5-3.4 2.2C10.3 19.7 4.3 13.7 3.2 6.4 3 4.8 3.9 3.4 5.4 3Z"/>'
   };
   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</svg>';
@@ -228,6 +228,7 @@ function route() {
   if(page==='work')primeFilms();
   if(page==='home')disposeSlideshow=startWall();
   const video=main.querySelector('.film-player');
+  ambience.setFilm(Boolean(video));
   if(video)disposeSlideshow=mountFilm(video);
   document.title=({home:'首页',about:'关于我',work:'作品集',contact:'联系',project:projects.find(p=>p.id===parts[1])?.title}[page]||'首页')+' — SanMu 林俊杰';
   window.scrollTo({top:filterChange?previousScroll:0,behavior:'instant'});

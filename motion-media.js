@@ -12,16 +12,19 @@ function shuffle(items){
   return items;
 }
 function wallMarkup(){
-  const photos=shuffle(Array.from({length:21},(_,i)=>'<img src="assets/wall/'+(i+1)+'.webp" alt="" decoding="async">'));
-  const previews=shuffle(films.map(p=>'<video muted loop playsinline preload="none" poster="'+p.root+'/poster.jpg" data-clip="'+p.root+'/clip.mp4"></video>'));
-  // Four equal-length rows keep the square grid in register as it loops.
+  const photos=shuffle(Array.from({length:21},(_,i)=>({tile:i})));
+  const previews=shuffle(films.map((film,i)=>({tile:21+i,film})));
   const extraPhoto=photos[0];
   return [0,1,2,3].map(i=>{
     const frames=photos.splice(0,i<2?5:6);
     if(i===3)frames.push(extraPhoto);
     frames.splice(1+Math.floor(Math.random()*3),0,previews.pop());
     if(i<2)frames.splice(5,0,previews.pop());
-    const cells=frames.map(item=>'<div class="wall-cell">'+item+'</div>').join('');
+    const cells=frames.map(({tile,film})=>{
+      const position=(tile%6)*20+'% '+Math.floor(tile/6)*25+'%';
+      const video=film?'<video muted loop playsinline preload="none" data-clip="'+film.root+'/clip.mp4"></video>':'';
+      return '<div class="wall-cell" style="background-position:'+position+'">'+video+'</div>';
+    }).join('');
     return '<div class="wall-row"><div class="wall-track"><div class="wall-set">'+cells+'</div><div class="wall-set">'+cells+'</div></div></div>';
   }).join('');
 }
@@ -45,13 +48,27 @@ function startWall(){
     for(const entry of entries)entry.isIntersecting?visible.add(entry.target):visible.delete(entry.target);
     sync();
   });
-  videos.forEach(v=>observer.observe(v));
+  const poster=new Image();
+  poster.src='assets/wall/mosaic.webp';
+  poster.decode().catch(()=>{}).then(()=>{
+    if(!hero.isConnected)return;
+    videos.forEach(v=>{
+      v.addEventListener('playing',()=>v.classList.add('playing'),{once:true});
+      observer.observe(v);
+    });
+  });
   button.onclick=()=>{paused=!paused;sync()};
   document.addEventListener('visibilitychange',sync);sync();
   return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',sync);videos.forEach(v=>{v.pause();v.removeAttribute('src');v.load()})};
 }
+const seriesStamps=['浙江卫视','中国美术学院'];
+const filmStamps={
+  gutian:['福建中烟工业有限责任公司'],
+  jipuzhige:seriesStamps,huzumishi:seriesStamps,qiannianqijing:seriesStamps,
+  siteng:['腾讯公司','腾讯卫视']
+};
 function filmCard(p){
-  return '<div class="project-reveal reveal-item" data-project="'+p.id+'"><a class="project-card featured-card original-work" href="#/project/'+p.id+'"><div class="image-wrap artwork-protected"><img loading="lazy" draggable="false" width="960" height="540" src="'+p.root+'/poster.jpg" alt=""></div><div class="card-meta"><h3>'+p.title+'</h3><span>播放影片 ↗</span></div></a></div>';
+  return '<div class="project-reveal reveal-item" data-project="'+p.id+'"><a class="project-card featured-card original-work" href="#/project/'+p.id+'"><div class="image-wrap artwork-protected"><img loading="lazy" draggable="false" width="960" height="540" src="'+p.root+'/poster.jpg" alt=""></div><div class="card-meta film-caption"><h3>'+p.title+'</h3>'+stamps(filmStamps[p.id])+'<span class="film-link">播放影片 ↗</span></div></a></div>';
 }
 function filmPage(p,next){
   return '<article class="inner-page project-detail"><a class="back-link" href="#/work/other">← 返回'+filmCategory+'</a><h1 class="page-title">'+p.title+'</h1><video class="film-player artwork-protected" autoplay controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="auto" aria-label="'+p.title+'" poster="'+p.root+'/poster.jpg" data-stream="'+p.root+'/film.m3u8"></video><p class="film-error" role="status"></p><a class="detail-next" href="#/project/'+next.id+'"><div><small>NEXT PROJECT / 下一个作品</small><strong>'+next.title+'</strong></div><span>↗</span></a></article>';
@@ -88,8 +105,10 @@ function primeFilms(){
 }
 function mountFilm(video){
   video.volume=0.5;
+  video.addEventListener('ended',()=>{if(video.isConnected)ambience.setFilm(false)});
+  video.addEventListener('play',()=>{if(video.isConnected)ambience.setFilm(true)});
   let player,closed=false;
-  function failed(){if(!closed)video.nextElementSibling.textContent='影片加载失败，请刷新后重试。'}
+  function failed(){if(!closed){ambience.setFilm(false);video.nextElementSibling.textContent='影片加载失败，请刷新后重试。'}}
   video.addEventListener('error',failed);
   video.addEventListener('loadedmetadata',async ()=>{
     if(closed)return;
