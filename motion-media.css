@@ -5,10 +5,11 @@
 .work-wall {
   --base-gap: clamp(14px, 1.2vw, 24px);
   /* Use the same spacing in both directions, with extra breathing room on tall screens. */
-  --gap: clamp(var(--base-gap), calc((28svh - 9.5vw - var(--site-header-height) + 2 * var(--base-gap)) / 3), 32px);
+  --spacing: clamp(var(--base-gap), calc((28svh - 9.5vw - var(--site-header-height) + 2 * var(--base-gap)) / 3), 32px);
   display:grid;
-  /* Two thirds of the former row height, centered below the header. */
-  grid-template-rows:repeat(4,calc(18% + 3.5vw - var(--base-gap) / 2));
+  --gap: calc(var(--spacing) * .6);
+  /* Enlarge every tile equally, keeping the four rows centered below the header. */
+  grid-template-rows:repeat(4,calc((18% + 3.5vw - var(--base-gap) / 2) * 1.08));
   align-content:center;
   overflow:visible;
   gap:var(--gap);
@@ -126,14 +127,14 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 }
 .award-list { position:relative;left:-10px; }
 .portfolio-page {
-  display:flex;
-  flex-direction:column;
+  min-height:0;
   padding-bottom:18px;
 }
 .portfolio-page > .works-empty {border-bottom:0}
+.portfolio-grid:not(.fixed-columns) .project-reveal {margin-bottom:0}
+.portfolio-grid:not(.fixed-columns) .project-reveal + .project-reveal {margin-top:calc(var(--work-gap) * 2)}
 .portfolio-page > .project-preview-note {
-  margin-top:auto;
-  padding-top:clamp(64px,6vw,90px);
+  margin-top:clamp(28px,2.65vw,40px);
 }
 .contact-row .label {display:inline-flex;align-items:center;gap:.6em}
 .contact-row .label svg {width:1.25em;height:1.25em;flex:none}
