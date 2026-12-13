@@ -1,8 +1,16 @@
 const filmCategory='AI视觉作品/综合设计';
-const films=[
-  ['gutian','古田Tvc宣传片'], ['lingshu','灵姝·千手红线'], ['siteng','司藤'],
+const wallFilms=[
+  ['gutian','云起 · 见古田'], ['lingshu','灵姝·千手红线'], ['siteng','司藤'],
   ['jipuzhige','青丘国志 · 吉普之歌'], ['huzumishi','青丘国志 · 狐族秘史'], ['qiannianqijing','青丘国志 · 千年奇境']
 ].map(([id,title])=>({id,title,category:'other',label:filmCategory,film:true,root:'assets/films/'+id}));
+const shortDramas=[
+  ['shennvjuexing','神女觉醒之神猫带我手撕三界','nKkji3cn_zU'],
+  ['huayaoling','花妖令：一植覆侯府','A2qK0RwSLdo']
+].map(([id,title,code])=>({
+  id,title,category:'other',label:filmCategory,film:true,root:'assets/films/'+id,
+  hongguo:'https://novelquickapp.com/s/'+code+'/'
+}));
+const films=[...wallFilms,...shortDramas];
 const homeHonors=['硕士研究生国家奖学金','第三届全国大学生美术作品展','第十届未来之星全国大学生作品展','白金创意国际大学生平面设计大赛','ktk靳埭强设计奖','海峡两岸汉字文化创意大赛','东盟设计周设计作品展','山西设计奖','东方设计奖全国创新设计大赛','米兰设计周高校设计作品展','未来设计师全国数字艺术设计大赛','........'];
 function shuffle(items){
   for(let i=items.length-1;i>0;i--){
@@ -13,7 +21,7 @@ function shuffle(items){
 }
 function wallMarkup(){
   const photos=shuffle(Array.from({length:21},(_,i)=>({tile:i})));
-  const previews=shuffle(films.map((film,i)=>({tile:21+i,film})));
+  const previews=shuffle(wallFilms.map((film,i)=>({tile:21+i,film})));
   const extraPhoto=photos[0];
   return [0,1,2,3].map(i=>{
     const frames=photos.splice(0,i<2?5:6);
@@ -67,13 +75,29 @@ const seriesStamps=['浙江卫视','中国美术学院'];
 const filmStamps={
   gutian:['福建中烟工业有限责任公司'],
   jipuzhige:seriesStamps,huzumishi:seriesStamps,qiannianqijing:seriesStamps,
-  siteng:['腾讯公司','腾讯卫视']
+  siteng:['腾讯公司','腾讯卫视'],
+  shennvjuexing:['红果热度超2000万','观看量破20万+','多平台投放'],
+  huayaoling:['红果热度超4000万','观看量破60万+','多平台投放']
 };
+function filmTitle(p){
+  return p.title.replace(/神女觉醒之|神猫带我|手撕三界|一植覆侯府/g,word=>'<bdi class="title-phrase">'+word+'</bdi>');
+}
 function filmCard(p,eager){
-  return '<div class="project-reveal reveal-item" data-project="'+p.id+'"><a class="project-card featured-card original-work" href="#/project/'+p.id+'"><div class="image-wrap artwork-protected">'+coverImage(p,eager)+'</div><div class="card-meta film-caption"><h3>'+p.title+'</h3>'+stamps(filmStamps[p.id])+'<span class="film-link">播放影片 ↗</span></div></a></div>';
+  const qr=p.hongguo ? `<a class="film-qr" href="${p.hongguo}" target="_blank" rel="noopener noreferrer" aria-label="在红果观看《${p.title}》全集">
+    <img src="${p.root}/hongguo.svg" width="111" height="111" alt="">
+    <span>扫码到红果<br>看全集</span>
+  </a>` : '';
+  return `<div class="project-reveal reveal-item${p.hongguo?' portrait-film':''}" data-project="${p.id}">
+    <a class="project-card featured-card original-work" href="#/project/${p.id}">
+      <div class="image-wrap artwork-protected">${coverImage(p,eager)}</div>
+      <div class="card-meta film-caption"><h3>${filmTitle(p)}</h3>${stamps(filmStamps[p.id])}<span class="film-link">播放影片 ↗</span></div>
+    </a>${qr}
+  </div>`;
 }
 function filmPage(p,next){
-  return '<article class="inner-page project-detail"><a class="back-link" href="#/work/other">← 返回'+filmCategory+'</a><h1 class="page-title">'+p.title+'</h1><video class="film-player artwork-protected" autoplay controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="auto" aria-label="'+p.title+'" poster="'+p.root+'/poster.jpg" data-stream="'+p.root+'/film.m3u8"></video><p class="film-error" role="status"></p><a class="detail-next" href="#/project/'+next.id+'"><div><small>NEXT PROJECT / 下一个作品</small><strong>'+next.title+'</strong></div><span>↗</span></a></article>';
+  const player='<a class="back-link" href="#/work/other">← 返回'+filmCategory+'</a><h1 class="page-title">'+filmTitle(p)+'</h1><video class="film-player artwork-protected" autoplay controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="auto" aria-label="'+p.title+'" poster="'+p.root+'/poster.jpg" data-stream="'+p.root+'/film.m3u8"></video><p class="film-error" role="status"></p>';
+  const stage=p.hongguo?'<div class="portrait-stage">'+player+'</div>':player;
+  return '<article class="inner-page project-detail'+(p.hongguo?' portrait-detail':'')+'">'+stage+'<a class="detail-next" href="#/project/'+next.id+'"><div><small>NEXT PROJECT / 下一个作品</small><strong>'+filmTitle(next)+'</strong></div><span>↗</span></a></article>';
 }
 let playerLibrary;
 function loadPlayer(){
@@ -107,7 +131,7 @@ function mountFilm(video){
     loadPlayer().then(()=>{
       if(closed)return;
       if(!Hls.isSupported()){failed();return}
-      player=new Hls({maxBufferLength:20});
+      player=new Hls({maxBufferLength:20,progressive:true});
       player.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)failed()});
       player.loadSource(video.dataset.stream);player.attachMedia(video);
     }).catch(failed);
