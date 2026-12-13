@@ -81,6 +81,7 @@
 .site-header { --line-inset:10px; border-bottom-color:transparent; }
 .site-header::before { content:""; position:absolute; inset:auto 0 var(--line-inset); height:1px; background:#ffffff20; pointer-events:none; }
 .site-header nav a.active::after { bottom:var(--line-inset); }
+.site-header nav a small { position:relative;top:1px }
 
 @font-face {
   font-family:"Douyin Cover";
@@ -161,7 +162,13 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 }
 .film-caption h3 {margin:0;font-size:clamp(16px,4.25cqi,32px);line-height:1.35}
 .film-caption .stamps {justify-content:flex-start;gap:6px 17px;padding-inline:12px;transform:translateY(1.5px)}
-.film-caption .film-link {grid-column:3;grid-row:1;text-align:right;white-space:nowrap;font-size:clamp(12px,2.5cqi,18px)}
+/* Keep the play label at its original size as the image frame grows. */
+.film-caption .film-link {
+  --label-base:min(86vw,1440px,max(640px,calc((100svh - 220px) * 2.828 + var(--work-gap))));
+  grid-column:3;grid-row:1;text-align:right;white-space:nowrap;
+  font-size:clamp(12px,calc((var(--label-base) - var(--work-gap)) / 80),18px);
+}
+@media(max-width:700px){.film-caption .film-link {font-size:clamp(12px,2.5cqi,18px)}}
 @container (max-width:520px){
   .film-caption .stamps {grid-column:1/-1;grid-row:2}
   .film-caption .stamps:empty{display:none}
@@ -245,15 +252,36 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
 .works-grid [data-project="suyuanshijing"] .original-work .image-wrap img {
   width:94%;height:94%;inset:3%;clip-path:inset(2% 0);
 }
-@media(min-width:701px){
-  /* Leave room for the fixed navigation and the caption on short, wide screens. */
-  #selected,.portfolio-page {
-    --work-max:min(1440px,max(640px,calc((100svh - 220px) * 2.828 + var(--work-gap))));
-  }
-  #selected>.section-intro,#selected>.works-grid,#selected>.selected-footer {
-    width:var(--work-width);max-width:var(--work-max);
-  }
+/* Align both lists, their headings and the filters to the masthead. */
+#selected,.portfolio-page {
+  --work-width:calc(100% - 2 * var(--pad));
+  --work-max:none;
 }
+.works-grid.fixed-columns {row-gap:var(--work-gap)}
+
+/* Keep the title and credit together whenever their natural widths fit. */
+.works-grid .featured-card .card-meta:not(.film-caption) {
+  display:flex;flex-wrap:wrap;row-gap:4px;container-type:inline-size;
+}
+.works-grid .featured-title,.works-grid .featured-info {
+  width:max-content;max-width:100%;
+}
+.works-grid .featured-info {flex:1 0 118px;margin-left:auto}
+@container (max-width:350px){
+  .featured-title .caption-en {letter-spacing:-.015em}
+}
+.detail-next strong {display:block}
+.software-matrix>div {text-wrap:balance}
+@media(max-width:350px){
+  .software-matrix {grid-template-columns:minmax(0,1fr)}
+}
+.works-grid .card-meta :is(h3,p),.detail-next strong,.contact-intro,
+.resume-item :is(h3,time),.recognition :is(h3,p),.project-facts dd,
+.project-awards :is(.award-cn,.award-en),.capability-matrix small,
+.page-heading :is(.page-title,.aside),.project-detail>.page-title {
+  text-wrap:balance;line-break:strict;
+}
+.about-copy p,.resume-item p,.detail-description p {text-wrap:pretty}
 @media(max-width:700px){
   .award-list {left:max(-20px,calc(10px - var(--pad)))}
 }
@@ -270,8 +298,8 @@ body:has(main[data-page="home"]) .header-note { transform:translateY(3px); }
     align-self:center;width:100%;
     max-width:calc(var(--row-limit) * var(--ratio) + var(--gallery-gap) * var(--gaps));
   }
-  .gallery-row:has(> :only-child) {width:50%}
-  .gallery-row.portrait-row:has(> :only-child) {width:33.333%}
+  .project-gallery .gallery-row:has(> :only-child) {align-self:flex-start;width:calc((100% - var(--gallery-gap)) / 2)}
+  .project-gallery .gallery-row.portrait-row:has(> :only-child) {width:calc((100% - 2 * var(--gallery-gap)) / 3)}
 }
 @media(max-width:600px){
   .project-gallery .gallery-row {grid-template-columns:minmax(0,1fr)}
