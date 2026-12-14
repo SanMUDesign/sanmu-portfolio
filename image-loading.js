@@ -1,6 +1,12 @@
 const cardImageSizes = '(max-width: 700px) 88vw, 46vw';
 const portraitSizes = '(max-width: 700px) 270px, 310px';
-const gallerySizes = img => img.height>img.width ? '(max-width: 600px) 88vw, 31vw' : '(max-width: 600px) 88vw, 46vw';
+// Request a source for the actual track, including mixed rows and pairs of portraits.
+function gallerySizes(img,images) {
+  const share=images.length===1
+    ? (img.height>img.width ? 1/3 : 1/2)
+    : (img.width/img.height)/images.reduce((sum,item)=>sum+item.width/item.height,0);
+  return '(max-width: 600px) 88vw, '+Math.ceil(91.7*share)+'vw';
+}
 function imageSources(asset){
   return asset.variants.map(v => `${v.src} ${v.width}w`).join(', ');
 }
@@ -73,7 +79,10 @@ function scheduleMedia(){
 }
 function queueProject(p,urgent=false){
   if(p.film)queueMedia(p.id,()=>warmFilm(p),urgent);
-  else for(const img of galleryRows(p)[0].images)queueImage(img.src,gallerySizes(img),urgent);
+  else {
+    const {images}=galleryRows(p)[0];
+    for(const img of images)queueImage(img.src,gallerySizes(img,images),urgent);
+  }
 }
 function primeMedia(){
   const connection=navigator.connection;
@@ -85,7 +94,11 @@ function primeMedia(){
     if(profile.portrait)queueImage(profile.portrait,portraitSizes);
     if(connection?.effectiveType!=='3g'){
       for(const p of order)queueProject(p);
-      for(const p of suppliedProjects)for(const img of p.gallery)queueImage(img.src,gallerySizes(img));
+      for(const p of suppliedProjects){
+        for(const {images} of galleryRows(p).slice(1)){
+          for(const img of images)queueImage(img.src,gallerySizes(img,images));
+        }
+      }
     }
     document.addEventListener('visibilitychange',scheduleMedia);
     document.addEventListener('ended',scheduleMedia,true);

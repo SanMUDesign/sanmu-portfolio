@@ -637,7 +637,7 @@ const suppliedProjects = [
   },
   {
     "id": "xunmai",
-    "title": "巡脉——中国画课徒稿文献展",
+    "title": "循脉——中国画课徒稿文献展",
     "category": "keyvisual",
     "label": "主视觉设计",
     "intro": "本作品为 ‘’循脉——中国画教育课徒稿文献展‘’ 的主视觉设计，画面以层叠书页为视觉主体，还原古籍课徒稿的红栏版式。作品融合书法字体，将古典文献形制与现代立体视觉结合，雅致厚重，传递中国画文脉传承的展览主旨。",
@@ -647,70 +647,70 @@ const suppliedProjects = [
     "support": "",
     "awards": [],
     "image": "assets/projects/xunmai/1.jpg",
-    "alt": "巡脉——中国画课徒稿文献展 · 作品图 1",
+    "alt": "循脉——中国画课徒稿文献展 · 作品图 1",
     "gallery": [
       {
         "src": "assets/projects/xunmai/1.jpg",
         "width": 3508,
         "height": 2480,
         "number": 1,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 1"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 1"
       },
       {
         "src": "assets/projects/xunmai/2.jpg",
         "width": 3508,
         "height": 2480,
         "number": 2,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 2"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 2"
       },
       {
         "src": "assets/projects/xunmai/3.jpg",
         "width": 3508,
         "height": 2480,
         "number": 3,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 3"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 3"
       },
       {
         "src": "assets/projects/xunmai/4.jpg",
         "width": 3508,
         "height": 2480,
         "number": 4,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 4"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 4"
       },
       {
         "src": "assets/projects/xunmai/5.jpg",
         "width": 3508,
         "height": 2480,
         "number": 5,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 5"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 5"
       },
       {
         "src": "assets/projects/xunmai/6.jpg",
         "width": 3508,
         "height": 2480,
         "number": 6,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 6"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 6"
       },
       {
         "src": "assets/projects/xunmai/7.jpg",
         "width": 3508,
         "height": 4677,
         "number": 7,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 7"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 7"
       },
       {
         "src": "assets/projects/xunmai/8.jpg",
         "width": 3508,
         "height": 2480,
         "number": 8,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 8"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 8"
       },
       {
         "src": "assets/projects/xunmai/9.jpg",
         "width": 3508,
         "height": 3912,
         "number": 9,
-        "alt": "巡脉——中国画课徒稿文献展 · 作品图 9"
+        "alt": "循脉——中国画课徒稿文献展 · 作品图 9"
       }
     ],
     "supplied": true,

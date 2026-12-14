@@ -107,11 +107,23 @@ function coverSource(p) {
 function coverImage(p,eager) {
   return artworkImage(coverSource(p),p.title,cardImageSizes,eager);
 }
+function projectCaption(p,tag='h3') {
+  const labels=projectStamps[p.id];
+  return `<div class="caption-title${p.film?' film-title':' featured-title'}">
+    <${tag}>${projectTitle(p)}</${tag}>${labels?stamps(labels):''}
+    <p class="caption-en" lang="en">${escapeHtml(p.english)}</p>
+  </div>`;
+}
+function nextProjectLink(next) {
+  return `<a class="detail-next" href="#/project/${next.id}"><div>
+    <small>NEXT PROJECT / 下一个作品</small>${projectCaption(next,'strong')}
+  </div><span aria-hidden="true">↗</span></a>`;
+}
 function featuredCard(p,eager) {
   return `<div class="project-reveal reveal-item" data-project="${p.id}"><a class="project-card original-work featured-card" href="#/project/${p.id}" aria-label="查看${escapeHtml(p.title)}">
     <div class="image-wrap artwork-protected">${coverImage(p,eager)}</div>
     <span class="card-arrow" aria-hidden="true">↗</span>
-    <div class="card-meta"><div class="featured-title"><h3>${escapeHtml(p.title)}</h3><p class="caption-en" lang="en">${escapeHtml(p.english)}</p></div>
+    <div class="card-meta">${projectCaption(p)}
       <div class="featured-info"><p class="caption-category">${p.label} — ${p.year}</p><p class="caption-en" lang="en">${p.labelEnglish} — ${p.year}</p><p class="caption-client">${escapeHtml(p.featuredClient)}</p><p class="caption-en" lang="en">${escapeHtml(p.featuredClientEnglish)}</p></div>
     </div></a></div>`;
 }
@@ -138,7 +150,7 @@ function contactIcon(kind){
   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</svg>';
 }
 function contact() {
-  return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">期待设计实习与项目合作的机会。愿与您从一次对话开始，共同打磨兼具美感与表达力的视觉方案。</p><div class="contact-row"><span class="label">${contactIcon("mail")}邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("wechat")}微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("phone")}电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
+  return `<section class="inner-page contact-page"><p class="eyebrow">03 / GET IN TOUCH</p><h1 class="page-title">Let's talk<span style="color:var(--white)">.</span></h1><p class="contact-intro">愿与您从一次对话开始，共同打磨兼具美感与表达力的视觉方案。</p><div class="contact-row"><span class="label">${contactIcon("mail")}邮箱/Email</span><a class="contact-value" href="mailto:${profile.email}">${profile.email}</a><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("wechat")}微信/Wechat</span><p class="contact-value">${profile.wechat}</p><span class="plus" aria-hidden="true">↗</span></div><div class="contact-row"><span class="label">${contactIcon("phone")}电话/Phone</span><a class="contact-value" href="tel:${profile.phone}">${profile.phone}</a><span class="plus" aria-hidden="true">↗</span></div></section>`;
 }
 // Keep numeric order within each orientation, including incomplete last rows.
 function galleryRows(p) {
@@ -161,10 +173,10 @@ function galleryRows(p) {
 }
 function projectGallery(p) {
   return `<div class="project-gallery">${galleryRows(p).map(({images},index)=>{
-    const tracks=images.map(img=>`minmax(0,${(img.width/img.height).toFixed(3)}fr)`).join(' ');
+    const tracks=images.map(img=>`minmax(0,${(img.width/img.height).toFixed(6)}fr)`).join(' ');
     const portrait=images.every(img=>img.height>img.width);
     const ratio=images.reduce((sum,img)=>sum+img.width/img.height,0).toFixed(5);
-    return `<div class="gallery-row ${portrait?'portrait-row':'landscape-row'}" style="--tracks:${tracks};--ratio:${ratio};--gaps:${images.length-1}">${images.map(img=>`<div class="gallery-image artwork-protected" data-number="${img.number}">${artworkImage(img.src,img.alt,gallerySizes(img),index===0)}</div>`).join('')}</div>`;
+    return `<div class="gallery-row ${portrait?'portrait-row':'landscape-row'}" style="--tracks:${tracks};--ratio:${ratio};--gaps:${images.length-1}">${images.map(img=>`<div class="gallery-image artwork-protected" data-number="${img.number}">${artworkImage(img.src,img.alt,gallerySizes(img,images),index===0)}</div>`).join('')}</div>`;
   }).join('')}</div>`;
 }
 function detail(id) {
@@ -188,7 +200,7 @@ function detail(id) {
       ${p.awards.length?`<ul class="project-awards" aria-label="作品奖项">${p.awards.map((award,i)=>`<li><span class="award-cn">${escapeHtml(award)}</span><span class="award-en" lang="en">${escapeHtml(p.awardsEnglish[i])}</span></li>`).join('')}</ul>`:''}
     </div>
     ${projectGallery(p)}
-    <a class="detail-next" href="#/project/${next.id}"><div><small>NEXT PROJECT / 下一个作品</small><strong>${escapeHtml(next.title)}</strong></div><span>↗</span></a>
+    ${nextProjectLink(next)}
   </article>`;
 }
 

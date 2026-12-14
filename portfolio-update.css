@@ -120,12 +120,13 @@ footer>.footer-about-link .link-label { position:relative; left:2px; }
 .selected-footer .link-arrow,.home-outro .link-arrow,footer>.footer-about-link .link-arrow {
   flex:0 0 14px; width:14px; margin:0; color:var(--white); text-align:right;
 }
+.about-copy .about-en { text-align:justify; text-align-last:left; }
 .about-copy .about-cn {
   text-align:justify; text-align-last:left; text-justify:inter-ideograph;
   line-break:strict; word-break:normal; overflow-wrap:normal;
 }
 @media(min-width:1051px) {
-  .about-copy .about-cn { width:calc(100% - 12px); }
+  .about-copy :is(.about-cn,.about-en) { width:calc(100% - 12px); }
 }
 @media(max-width:700px) {
   .hero-v2 { padding-top:93px; }
@@ -141,7 +142,7 @@ footer>.footer-about-link .link-label { position:relative; left:2px; }
 }
 .works-grid .featured-title { min-width:0; text-align:left; }
 .works-grid .featured-info { min-width:0; margin-top:5px; text-align:right; --caption-en-size:11px; --caption-category-size:clamp(15px,1.55vw,20px); --caption-client-size:clamp(13px,1.25vw,17px); }
-.works-grid .featured-title h3 { font-size:clamp(24px,2.25vw,34px); font-weight:500; line-height:1.3; margin:0 0 7px; letter-spacing:0; }
+.works-grid .featured-title h3 { font-size:clamp(24px,2.25vw,34px); font-weight:500; line-height:1.3; margin:0; letter-spacing:0; }
 .works-grid .card-meta .caption-en { font-size:11px; line-height:1.45; font-weight:500; margin:0; color:#d5d7d0; overflow-wrap:break-word; }
 .works-grid .card-meta .caption-category { font-size:clamp(15px,1.55vw,20px); font-weight:500; line-height:1.4; margin:0 0 4px; color:var(--white); }
 .works-grid .card-meta .caption-client { font-size:clamp(13px,1.25vw,17px); font-weight:500; line-height:1.45; margin:12px 0 4px; color:var(--white); }

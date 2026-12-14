@@ -1,16 +1,17 @@
 const filmCategory='AI视觉作品/综合设计';
-const wallFilms=[
-  ['gutian','云起 · 见古田'], ['lingshu','灵姝·千手红线'], ['siteng','司藤'],
-  ['jipuzhige','青丘国志 · 吉普之歌'], ['huzumishi','青丘国志 · 狐族秘史'], ['qiannianqijing','青丘国志 · 千年奇境']
-].map(([id,title])=>({id,title,category:'other',label:filmCategory,film:true,root:'assets/films/'+id}));
-const shortDramas=[
-  ['shennvjuexing','神女觉醒之神猫带我手撕三界','nKkji3cn_zU'],
-  ['huayaoling','花妖令：一植覆侯府','A2qK0RwSLdo']
-].map(([id,title,code])=>({
-  id,title,category:'other',label:filmCategory,film:true,root:'assets/films/'+id,
-  hongguo:'https://novelquickapp.com/s/'+code+'/'
+const films=[
+  ['gutian','云起 · 见古田','Where Clouds Rise · A Glimpse of Gutian'],
+  ['lingshu','灵姝·千手红线','Lingshu · A Thousand Hands and a Red Thread'],
+  ['siteng','司藤','Si Teng'],
+  ['jipuzhige','青丘国志 · 吉普之歌','Chronicles of Qingqiu · The Song of Jipu'],
+  ['huzumishi','青丘国志 · 狐族秘史','Chronicles of Qingqiu · Secrets of the Fox Clan'],
+  ['qiannianqijing','青丘国志 · 千年奇境','Chronicles of Qingqiu · A Thousand Years of Wonder'],
+  ['shennvjuexing','神女觉醒之神猫带我手撕三界','The Goddess Awakens · My Divine Cat and I Take On the Three Realms','nKkji3cn_zU'],
+  ['huayaoling','花妖令：一植覆侯府','The Flower Spirit’s Decree · One Plant Topples a Marquis’s House','A2qK0RwSLdo']
+].map(([id,title,english,code])=>({
+  id,title,english,category:'other',label:filmCategory,film:true,root:'assets/films/'+id,
+  hongguo:code && 'https://novelquickapp.com/s/'+code+'/'
 }));
-const films=[...wallFilms,...shortDramas];
 const homeHonors=['硕士研究生国家奖学金','第三届全国大学生美术作品展','第十届未来之星全国大学生作品展','白金创意国际大学生平面设计大赛','ktk靳埭强设计奖','海峡两岸汉字文化创意大赛','东盟设计周设计作品展','山西设计奖','东方设计奖全国创新设计大赛','米兰设计周高校设计作品展','未来设计师全国数字艺术设计大赛','........'];
 function shuffle(items){
   for(let i=items.length-1;i>0;i--){
@@ -21,16 +22,15 @@ function shuffle(items){
 }
 function wallMarkup(){
   const photos=shuffle(Array.from({length:21},(_,i)=>({tile:i})));
-  const previews=shuffle(wallFilms.map((film,i)=>({tile:21+i,film})));
-  const extraPhoto=photos[0];
+  // The atlas starts with 21 photos, followed by a still for each film.
+  const previews=shuffle(films.map((film,i)=>({tile:photos.length+i,film})));
   return [0,1,2,3].map(i=>{
-    const frames=photos.splice(0,i<2?5:6);
-    if(i===3)frames.push(extraPhoto);
+    const frames=photos.splice(0,i<3?5:6);
     frames.splice(1+Math.floor(Math.random()*3),0,previews.pop());
-    if(i<2)frames.splice(5,0,previews.pop());
+    frames.splice(5,0,previews.pop());
     const cells=frames.map(({tile,film})=>{
       const position=(tile%6)*20+'% '+Math.floor(tile/6)*25+'%';
-      const video=film?'<video muted loop playsinline preload="none" data-clip="'+film.root+'/clip.mp4"></video>':'';
+      const video=film?'<video '+(film.hongguo?'class="framed-clip" ':'')+'muted loop playsinline preload="none" data-clip="'+film.root+'/clip.mp4"></video>':'';
       return '<div class="wall-cell" style="background-position:'+position+'">'+video+'</div>';
     }).join('');
     const set='<div class="wall-set">'+cells+'</div>';
@@ -39,6 +39,16 @@ function wallMarkup(){
 }
 function startWall(){
   const hero=document.querySelector('.hero'),button=document.querySelector('#pause-slide');
+  const nameRow=hero.querySelector('.cn-name-row');
+  const discipline=nameRow.querySelector('.name-discipline');
+  // Measure the visible ticker window, regardless of the moving text inside it.
+  const fitName=()=>{
+    const width=discipline.getBoundingClientRect().right-nameRow.getBoundingClientRect().left;
+    if(width>0)hero.style.setProperty('--name-width',width+'px');
+  };
+  fitName();
+  const nameObserver=new ResizeObserver(fitName);
+  [nameRow,discipline,nameRow.querySelector('h2')].forEach(el=>nameObserver.observe(el));
   const videos=[...hero.querySelectorAll('video')],visible=new Set();
   let paused=reducedMotion.matches;
   function sync(){
@@ -59,7 +69,7 @@ function startWall(){
   });
   hero.style.setProperty('--wall-preview','url('+wallPreview+')');
   const poster=new Image();
-  poster.src='assets/wall/mosaic.webp';
+  poster.src='assets/wall/mosaic-v2.webp';
   poster.decode().catch(()=>{}).then(()=>{
     if(!hero.isConnected)return;
     videos.forEach(v=>{
@@ -69,35 +79,44 @@ function startWall(){
   });
   button.onclick=()=>{paused=!paused;sync()};
   document.addEventListener('visibilitychange',sync);sync();
-  return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',sync);videos.forEach(v=>{v.pause();v.removeAttribute('src');v.load()})};
+  return ()=>{nameObserver.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',sync);videos.forEach(v=>{v.pause();v.removeAttribute('src');v.load()})};
 }
 const seriesStamps=['浙江卫视','中国美术学院'];
-const filmStamps={
+const projectStamps={
+  xianyuanzhi:['国家级展览入展作品'],
+  zhongguozhimai:['国家级展览入展作品'],
+  xunmai:['省部级展览主视觉'],
+  caomuyan:['省级展览入展作品'],
+  dongtinglihei:['省级展览入展作品'],
   gutian:['福建中烟工业有限责任公司'],
   jipuzhige:seriesStamps,huzumishi:seriesStamps,qiannianqijing:seriesStamps,
   siteng:['腾讯公司','腾讯卫视'],
   shennvjuexing:['红果热度超2000万','观看量破20万+','多平台投放'],
   huayaoling:['红果热度超4000万','观看量破60万+','多平台投放']
 };
-function filmTitle(p){
-  return p.title.replace(/神女觉醒之|神猫带我|手撕三界|一植覆侯府/g,word=>'<bdi class="title-phrase">'+word+'</bdi>');
+function projectTitle(p){
+  return escapeHtml(p.title).replace(/神女觉醒之|神猫带我|手撕三界|一植覆侯府/g,word=>'<bdi class="title-phrase">'+word+'</bdi>');
 }
 function filmCard(p,eager){
   const qr=p.hongguo ? `<a class="film-qr" href="${p.hongguo}" target="_blank" rel="noopener noreferrer" aria-label="在红果观看《${p.title}》全集">
     <img src="${p.root}/hongguo.svg" width="111" height="111" alt="">
     <span>扫码到红果<br>看全集</span>
   </a>` : '';
-  return `<div class="project-reveal reveal-item${p.hongguo?' portrait-film':''}" data-project="${p.id}">
+  const layout=p.hongguo?' portrait-film':p.title.startsWith('青丘国志')?' series-film':'';
+  return `<div class="project-reveal reveal-item${layout}" data-project="${p.id}">
     <a class="project-card featured-card original-work" href="#/project/${p.id}">
       <div class="image-wrap artwork-protected">${coverImage(p,eager)}</div>
-      <div class="card-meta film-caption"><h3>${filmTitle(p)}</h3>${stamps(filmStamps[p.id])}<span class="film-link">播放影片 ↗</span></div>
+      <div class="card-meta film-caption">${projectCaption(p)}<span class="film-link">播放影片 ↗</span></div>
     </a>${qr}
   </div>`;
 }
 function filmPage(p,next){
-  const player='<a class="back-link" href="#/work/other">← 返回'+filmCategory+'</a><h1 class="page-title">'+filmTitle(p)+'</h1><video class="film-player artwork-protected" autoplay controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="auto" aria-label="'+p.title+'" poster="'+p.root+'/poster.jpg" data-stream="'+p.root+'/film.m3u8"></video><p class="film-error" role="status"></p>';
+  const player=`<a class="back-link" href="#/work/other">← 返回${filmCategory}</a>
+    <div class="film-heading"><h1 class="page-title">${projectTitle(p)}</h1><p lang="en" class="project-title-en">${escapeHtml(p.english)}</p></div>
+    <video class="film-player artwork-protected" autoplay controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="auto" aria-label="${escapeHtml(p.title)}" poster="${p.root}/poster.jpg" data-stream="${p.root}/film.m3u8"></video>
+    <p class="film-error" role="status"></p>`;
   const stage=p.hongguo?'<div class="portrait-stage">'+player+'</div>':player;
-  return '<article class="inner-page project-detail'+(p.hongguo?' portrait-detail':'')+'">'+stage+'<a class="detail-next" href="#/project/'+next.id+'"><div><small>NEXT PROJECT / 下一个作品</small><strong>'+filmTitle(next)+'</strong></div><span>↗</span></a></article>';
+  return `<article class="inner-page project-detail${p.hongguo?' portrait-detail':''}" data-project="${p.id}">${stage}${nextProjectLink(next)}</article>`;
 }
 let playerLibrary;
 function loadPlayer(){
