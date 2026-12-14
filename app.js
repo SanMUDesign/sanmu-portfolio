@@ -63,7 +63,7 @@ const projects = [...suppliedProjects,...films];
 const projectById = new Map(projects.map(p=>[p.id,p]));
 const featuredProjects = [
   'xianyuanzhi','zhongguozhimai','xunmai','kanjianzhongguo','caomuyan',
-  'sanfu','dongtinglihei','yuyin','qiannianqijing','gutian'
+  'sanfu','dongtinglihei','yuyin','qiannianqijing','gutian','meiyu-exhibition'
 ].map(id=>projectById.get(id));
 const portfolioProjects = [
   'xianyuanzhi','meiyu-activity','zhongguozhimai','meiyu-exhibition',

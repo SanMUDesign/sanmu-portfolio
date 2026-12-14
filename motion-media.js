@@ -30,7 +30,7 @@ function wallMarkup(){
     frames.splice(5,0,previews.pop());
     const cells=frames.map(({tile,film})=>{
       const position=(tile%6)*20+'% '+Math.floor(tile/6)*25+'%';
-      const video=film?'<video '+(film.hongguo?'class="framed-clip" ':'')+'muted loop playsinline preload="none" data-clip="'+film.root+'/clip.mp4"></video>':'';
+      const video=film?`<video class="${film.hongguo?'wall-drama':''}" muted loop playsinline preload="none" data-clip="${film.root}/${film.hongguo?'wall-full.mp4':'clip.mp4'}"></video>`:'';
       return '<div class="wall-cell" style="background-position:'+position+'">'+video+'</div>';
     }).join('');
     const set='<div class="wall-set">'+cells+'</div>';
@@ -63,8 +63,22 @@ function startWall(){
     button.textContent=paused?'播放':'暂停';
     button.setAttribute('aria-label',paused?'播放封面动画':'暂停封面动画');
   }
+  // When the looping track hands off to a duplicate tile, continue the same film.
+  const positions=new Map();
   const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries)entry.isIntersecting?visible.add(entry.target):visible.delete(entry.target);
+    for(const {target:v,isIntersecting} of entries){
+      if(isIntersecting)continue;
+      if(visible.delete(v) && v.matches('.wall-drama') && v.readyState)positions.set(v.dataset.clip,v.currentTime);
+    }
+    for(const {target:v,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      const time=positions.get(v.dataset.clip);
+      if(time!=null && !visible.has(v)){
+        if(!v.hasAttribute('src'))v.src=v.dataset.clip;
+        v.currentTime=time;
+      }
+      visible.add(v);
+    }
     sync();
   });
   hero.style.setProperty('--wall-preview','url('+wallPreview+')');
@@ -86,6 +100,7 @@ const projectStamps={
   xianyuanzhi:['国家级展览入展作品'],
   zhongguozhimai:['国家级展览入展作品'],
   xunmai:['省部级展览主视觉'],
+  'meiyu-exhibition':['省部级展览主视觉'],
   caomuyan:['省级展览入展作品'],
   dongtinglihei:['省级展览入展作品'],
   gutian:['福建中烟工业有限责任公司'],
